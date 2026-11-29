@@ -75,18 +75,18 @@ export function InaugurationFinaleCard({ animateEntrance = true }: InaugurationF
       </div>
 
       {/* Main Card Body */}
-      <div className="relative px-6 py-7 sm:px-10 sm:py-9 flex flex-col items-center text-center gap-5">
+      <div className="relative px-5 py-5 sm:px-8 sm:py-6 flex flex-col items-center text-center gap-3.5 sm:gap-4">
         {/* Animated Git Branch Merge Crest */}
         <div className="relative flex items-center justify-center">
           {/* Expanding pulse rings */}
           <span
             aria-hidden="true"
-            className="absolute w-24 h-24 rounded-full border border-[#3fb950]/40"
+            className="absolute w-20 h-20 rounded-full border border-[#3fb950]/40"
             style={{ animation: 'crestPulseRing 2.8s cubic-bezier(0.2, 0.8, 0.2, 1) infinite' }}
           />
           <span
             aria-hidden="true"
-            className="absolute w-24 h-24 rounded-full border border-[#58a6ff]/30"
+            className="absolute w-20 h-20 rounded-full border border-[#58a6ff]/30"
             style={{
               animation: 'crestPulseRing 2.8s cubic-bezier(0.2, 0.8, 0.2, 1) infinite 1.4s',
             }}
@@ -94,7 +94,7 @@ export function InaugurationFinaleCard({ animateEntrance = true }: InaugurationF
 
           <svg
             viewBox="0 0 120 84"
-            className="w-28 h-20 sm:w-32 sm:h-22 overflow-visible"
+            className="w-24 h-16 sm:w-28 sm:h-18 overflow-visible"
             fill="none"
             aria-hidden="true"
           >
@@ -167,11 +167,11 @@ export function InaugurationFinaleCard({ animateEntrance = true }: InaugurationF
         </div>
 
         {/* Hero Title */}
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <h1
             className="font-mono font-extrabold leading-none tracking-[0.06em] uppercase"
             style={{
-              fontSize: 'clamp(2.3rem, 6.2vw, 4.9rem)',
+              fontSize: 'clamp(2rem, 5.4vw, 4.25rem)',
               background:
                 'linear-gradient(90deg, #e6edf3 0%, #58a6ff 35%, #bc8cff 65%, #e6edf3 100%)',
               backgroundSize: '200% auto',
@@ -183,7 +183,7 @@ export function InaugurationFinaleCard({ animateEntrance = true }: InaugurationF
           >
             AVISHKAAR 2026
           </h1>
-          <p className="font-mono text-xs sm:text-sm tracking-[0.22em] text-[#8b949e] uppercase">
+          <p className="font-mono text-[11px] sm:text-xs tracking-[0.2em] text-[#8b949e] uppercase">
             J.N.N. College of Engineering, Shimoga · Let the Hacking Begin
           </p>
         </div>
@@ -191,7 +191,7 @@ export function InaugurationFinaleCard({ animateEntrance = true }: InaugurationF
         {/* Animated GitHub Contribution / Build Pulse Matrix */}
         <div
           aria-hidden="true"
-          className="w-full max-w-xl rounded-xl border border-[#30363d] bg-[#0d1117]/90 px-4 py-3 flex flex-col gap-2"
+          className="w-full max-w-xl rounded-xl border border-[#30363d] bg-[#0d1117]/90 px-4 py-2.5 flex flex-col gap-1.5"
         >
           <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.18em] text-[#8b949e] uppercase">
             <span>Commit Pulse · main</span>
@@ -221,39 +221,39 @@ export function InaugurationFinaleCard({ animateEntrance = true }: InaugurationF
         </div>
 
         {/* 3 Developer Status Telemetry Cards (Replaces Countdown) */}
-        <div className="w-full grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono text-left">
-          <div className="rounded-xl border border-[#30363d] bg-[#0d1117]/90 px-4 py-3 flex items-center gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#3fb950]/15 border border-[#3fb950]/30 text-[#3fb950]">
+        <div className="w-full grid grid-cols-1 sm:grid-cols-3 gap-2.5 font-mono text-left">
+          <div className="rounded-xl border border-[#30363d] bg-[#0d1117]/90 px-3.5 py-2.5 flex items-center gap-2.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#3fb950]/15 border border-[#3fb950]/30 text-[#3fb950]">
               <Rocket className="w-4 h-4" />
             </span>
             <div className="min-w-0">
-              <p className="text-[10px] tracking-[0.2em] text-[#8b949e] uppercase">Deployment</p>
-              <p className="text-xs sm:text-sm font-bold text-[#e6edf3] flex items-center gap-1.5 truncate">
-                <span className="h-2 w-2 rounded-full bg-[#3fb950] animate-pulse" />
+              <p className="text-[10px] tracking-[0.18em] text-[#8b949e] uppercase">Deployment</p>
+              <p className="text-xs font-bold text-[#e6edf3] flex items-center gap-1.5 whitespace-nowrap">
+                <span className="h-2 w-2 rounded-full bg-[#3fb950] animate-pulse shrink-0" />
                 LIVE ON STAGE
               </p>
             </div>
           </div>
 
-          <div className="rounded-xl border border-[#30363d] bg-[#0d1117]/90 px-4 py-3 flex items-center gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#58a6ff]/15 border border-[#58a6ff]/30 text-[#58a6ff]">
+          <div className="rounded-xl border border-[#30363d] bg-[#0d1117]/90 px-3.5 py-2.5 flex items-center gap-2.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#58a6ff]/15 border border-[#58a6ff]/30 text-[#58a6ff]">
               <Terminal className="w-4 h-4" />
             </span>
             <div className="min-w-0">
-              <p className="text-[10px] tracking-[0.2em] text-[#8b949e] uppercase">Pipeline</p>
-              <p className="text-xs sm:text-sm font-bold text-[#58a6ff] truncate">
+              <p className="text-[10px] tracking-[0.18em] text-[#8b949e] uppercase">Pipeline</p>
+              <p className="text-xs font-bold text-[#58a6ff] whitespace-nowrap">
                 ALL CHECKS PASSED
               </p>
             </div>
           </div>
 
-          <div className="rounded-xl border border-[#30363d] bg-[#0d1117]/90 px-4 py-3 flex items-center gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#ffa116]/15 border border-[#ffa116]/30 text-[#ffa116]">
+          <div className="rounded-xl border border-[#30363d] bg-[#0d1117]/90 px-3.5 py-2.5 flex items-center gap-2.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#ffa116]/15 border border-[#ffa116]/30 text-[#ffa116]">
               <Cpu className="w-4 h-4" />
             </span>
             <div className="min-w-0">
-              <p className="text-[10px] tracking-[0.2em] text-[#8b949e] uppercase">Mission</p>
-              <p className="text-xs sm:text-sm font-bold text-[#ffa116] truncate">
+              <p className="text-[10px] tracking-[0.18em] text-[#8b949e] uppercase">Mission</p>
+              <p className="text-xs font-bold text-[#ffa116] whitespace-nowrap">
                 HACK · BUILD · SHIP
               </p>
             </div>

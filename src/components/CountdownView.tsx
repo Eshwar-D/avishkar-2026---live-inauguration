@@ -7,7 +7,7 @@ interface CountdownViewProps {
 
 export function CountdownView(_props: CountdownViewProps) {
   return (
-    <main className="relative z-10 flex h-screen w-screen flex-col items-center justify-between px-6 sm:px-10 pt-5 pb-4 sm:pt-6 sm:pb-5 overflow-hidden">
+    <main className="relative z-10 flex h-screen w-screen flex-col items-center justify-between px-6 sm:px-10 pt-3 pb-3 sm:pt-4 sm:pb-4 overflow-hidden">
       {/* Subtle Ambient Halo behind Center Finale Card */}
       <div
         aria-hidden="true"
@@ -19,7 +19,7 @@ export function CountdownView(_props: CountdownViewProps) {
       />
 
       {/* Top Spacer for Fixed Institutional Corner Logos */}
-      <div className="h-10 sm:h-12 shrink-0" aria-hidden="true" />
+      <div className="h-3 sm:h-4 shrink-0" aria-hidden="true" />
 
       {/* Center Stage: Persistent Inauguration Finale Card (No Counting) */}
       <section
