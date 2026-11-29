@@ -22,18 +22,20 @@ export interface TopCornerLogo {
   alt: string;
 }
 
+const BASE = import.meta.env.BASE_URL;
+
 export const TOP_CORNER_LOGOS: {
   topLeft: TopCornerLogo;
   topRight: TopCornerLogo;
 } = {
   topLeft: {
     id: 'jnnce-shimoga',
-    src: '/assets/logos/jnnce-shimoga.jpg',
+    src: `${BASE}assets/logos/jnnce-shimoga.jpg`,
     alt: 'J.N.N. College of Engineering, Shimoga',
   },
   topRight: {
     id: 'nes-shivamogga',
-    src: '/assets/logos/nes-shivamogga.jpg',
+    src: `${BASE}assets/logos/nes-shivamogga.jpg`,
     alt: 'National Education Society (R), Shivamogga',
   },
 };
@@ -41,37 +43,37 @@ export const TOP_CORNER_LOGOS: {
 export const PARTNER_LOGOS: readonly PartnerLogo[] = [
   {
     id: 'ieee-jnnce',
-    src: '/assets/logos/ieee-jnnce.png',
+    src: `${BASE}assets/logos/ieee-jnnce.png`,
     alt: 'IEEE JNNCE Student Branch',
     treatment: 'transparent',
   },
   {
     id: 'ieee-mangalore',
-    src: '/assets/logos/ieee-mangalore-subsection.jpg',
+    src: `${BASE}assets/logos/ieee-mangalore-subsection.jpg`,
     alt: 'IEEE Mangalore Subsection',
     treatment: 'white-wide',
   },
   {
     id: 'ieee-wie',
-    src: '/assets/logos/ieee-wie.png',
+    src: `${BASE}assets/logos/ieee-wie.png`,
     alt: 'IEEE Women in Engineering',
     treatment: 'transparent',
   },
   {
     id: 'ieee-its',
-    src: '/assets/logos/ieee-its.png',
+    src: `${BASE}assets/logos/ieee-its.png`,
     alt: 'IEEE Information Theory Society',
     treatment: 'transparent',
   },
   {
     id: 'iic-mhrd',
-    src: '/assets/logos/iic-mhrd.png',
+    src: `${BASE}assets/logos/iic-mhrd.png`,
     alt: "Institution's Innovation Council",
     treatment: 'transparent',
   },
   {
     id: 'xcoder',
-    src: '/assets/logos/xcoder.png',
+    src: `${BASE}assets/logos/xcoder.png`,
     alt: 'X-Coder An Xtreme Debugger',
     treatment: 'transparent',
   },

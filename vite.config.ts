@@ -6,6 +6,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    base: process.env.GITHUB_ACTIONS ? '/avishkar-2026---live-inauguration/' : '/',
     plugins: [
       react(),
       tailwindcss(),
