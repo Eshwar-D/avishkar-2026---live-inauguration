@@ -34,7 +34,7 @@ export function CountdownView({ remainingMs }: CountdownViewProps) {
       />
 
       {/* Top Header: Docked AVISHKAR 2026 Title & Dynamic Phase Status */}
-      <header className="w-full flex flex-col items-center gap-2 text-center shrink-0">
+      <header className="w-full px-20 sm:px-24 flex flex-col items-center gap-2 text-center shrink-0">
         <div className="flex items-center gap-3">
           <svg
             viewBox="0 0 32 32"

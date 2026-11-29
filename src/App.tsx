@@ -19,6 +19,7 @@ import {
 } from './lib/eventStorage';
 import {
   DURATION_24H_MS,
+  TOP_CORNER_LOGOS,
   type StageState,
   fireFinaleConfetti,
   resolveThemePalette,
@@ -508,11 +509,32 @@ export default function App() {
       {stageState === 'LAUNCHING' && (
         <LaunchSequenceView
           warpIntensityRef={warpIntensityRef}
+          endTime={endTime}
           onComplete={handleLaunchComplete}
         />
       )}
 
       {stageState === 'COUNTDOWN' && <CountdownView remainingMs={remainingMs} />}
+
+      {/* Fixed Institutional Corner Logos during Launch & Countdown */}
+      {(stageState === 'LAUNCHING' || stageState === 'COUNTDOWN') && (
+        <div className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-start justify-between px-6 pt-5 sm:px-8 sm:pt-6">
+          <div className="flex h-14 w-14 sm:h-16 sm:w-16 lg:h-20 lg:w-20 items-center justify-center rounded-2xl border border-white/15 bg-black p-1.5 shadow-[0_0_24px_rgba(0,0,0,0.65)]">
+            <img
+              src={TOP_CORNER_LOGOS.topLeft.src}
+              alt={TOP_CORNER_LOGOS.topLeft.alt}
+              className="h-full w-full object-contain"
+            />
+          </div>
+          <div className="flex h-14 w-14 sm:h-16 sm:w-16 lg:h-20 lg:w-20 items-center justify-center rounded-2xl border border-white/15 bg-black p-1.5 shadow-[0_0_24px_rgba(0,0,0,0.65)]">
+            <img
+              src={TOP_CORNER_LOGOS.topRight.src}
+              alt={TOP_CORNER_LOGOS.topRight.alt}
+              className="h-full w-full object-contain"
+            />
+          </div>
+        </div>
+      )}
 
       {isExtendModalOpen && (
         <TimeExtendModal

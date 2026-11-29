@@ -16,19 +16,29 @@ export interface PartnerLogo {
   treatment: PartnerLogoTreatment;
 }
 
-export const PARTNER_LOGOS: readonly PartnerLogo[] = [
-  {
-    id: 'nes-shivamogga',
-    src: '/assets/logos/nes-shivamogga.jpg',
-    alt: 'National Education Society (R), Shivamogga',
-    treatment: 'black-badge',
-  },
-  {
+export interface TopCornerLogo {
+  id: string;
+  src: string;
+  alt: string;
+}
+
+export const TOP_CORNER_LOGOS: {
+  topLeft: TopCornerLogo;
+  topRight: TopCornerLogo;
+} = {
+  topLeft: {
     id: 'jnnce-shimoga',
     src: '/assets/logos/jnnce-shimoga.jpg',
     alt: 'J.N.N. College of Engineering, Shimoga',
-    treatment: 'black-badge',
   },
+  topRight: {
+    id: 'nes-shivamogga',
+    src: '/assets/logos/nes-shivamogga.jpg',
+    alt: 'National Education Society (R), Shivamogga',
+  },
+};
+
+export const PARTNER_LOGOS: readonly PartnerLogo[] = [
   {
     id: 'ieee-jnnce',
     src: '/assets/logos/ieee-jnnce.png',

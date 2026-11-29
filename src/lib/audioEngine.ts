@@ -6,6 +6,7 @@
 class StageAudioEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
+  private compressor: DynamicsCompressorNode | null = null;
   private activeNodes: Set<AudioScheduledSourceNode> = new Set();
   private activeTimers: Set<number> = new Set();
   private muted = false;
@@ -20,12 +21,21 @@ class StageAudioEngine {
     if (!this.ctx) {
       this.ctx = new AudioCtx();
       this.masterGain = this.ctx.createGain();
-      this.masterGain.gain.setValueAtTime(this.muted ? 0 : 0.85, this.ctx.currentTime);
-      this.masterGain.connect(this.ctx.destination);
+      this.masterGain.gain.setValueAtTime(this.muted ? 0 : 0.82, this.ctx.currentTime);
+
+      this.compressor = this.ctx.createDynamicsCompressor();
+      this.compressor.threshold.setValueAtTime(-14, this.ctx.currentTime);
+      this.compressor.knee.setValueAtTime(18, this.ctx.currentTime);
+      this.compressor.ratio.setValueAtTime(4, this.ctx.currentTime);
+      this.compressor.attack.setValueAtTime(0.006, this.ctx.currentTime);
+      this.compressor.release.setValueAtTime(0.25, this.ctx.currentTime);
+
+      this.masterGain.connect(this.compressor);
+      this.compressor.connect(this.ctx.destination);
     }
 
     if (this.ctx.state === 'suspended') {
-      void this.ctx.resume();
+      void this.ctx.resume().catch(() => {});
     }
     return this.ctx;
   }
@@ -43,7 +53,7 @@ class StageAudioEngine {
     if (this.ctx && this.masterGain) {
       const now = this.ctx.currentTime;
       this.masterGain.gain.cancelScheduledValues(now);
-      this.masterGain.gain.setTargetAtTime(mute ? 0 : 0.85, now, 0.02);
+      this.masterGain.gain.setTargetAtTime(mute ? 0 : 0.82, now, 0.02);
     }
   }
 
@@ -443,6 +453,281 @@ class StageAudioEngine {
     this.trackSource(ping);
     ping.start(now);
     ping.stop(now + 0.42);
+  }
+
+  /**
+   * Act 1-5 Bed (0s - 28s): Smooth atmospheric D-drone ambience with gentle fade-in (no abrupt start).
+   */
+  public playNeuralAmbience(durationSec = 28): void {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.masterGain) return;
+
+    const now = ctx.currentTime;
+    const end = now + durationSec;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.Q.setValueAtTime(1.4, now);
+    filter.frequency.setValueAtTime(260, now);
+    filter.frequency.linearRampToValueAtTime(620, now + durationSec * 0.68);
+    filter.frequency.linearRampToValueAtTime(320, end);
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.linearRampToValueAtTime(0.14, now + 2.5);
+    env.gain.setValueAtTime(0.15, now + Math.max(3, durationSec - 3.2));
+    env.gain.exponentialRampToValueAtTime(0.0001, end);
+
+    filter.connect(env);
+    env.connect(this.masterGain);
+
+    const droneFreqs = [73.42, 110.0, 146.83]; // D2, A2, D3
+    droneFreqs.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      osc.type = idx === 0 ? 'sine' : 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      osc.detune.setValueAtTime((idx - 1) * 5, now);
+      osc.connect(filter);
+      this.trackSource(osc);
+      osc.start(now);
+      osc.stop(end + 0.05);
+    });
+  }
+
+  /**
+   * Act 1 (0s - 5s): Subtle double-beat electronic heartbeat pulse for the awakening node.
+   */
+  public playHeartbeatPulse(): void {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.masterGain) return;
+
+    const now = ctx.currentTime;
+    const scheduleBeat = (offset: number, peakGain: number) => {
+      const t = now + offset;
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(62, t);
+      osc.frequency.exponentialRampToValueAtTime(44, t + 0.22);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(peakGain, t + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain!);
+      this.trackSource(osc);
+      osc.start(t);
+      osc.stop(t + 0.3);
+    };
+
+    scheduleBeat(0, 0.22);
+    scheduleBeat(0.24, 0.14);
+
+    // Subtle crystalline overtone shimmer on the primary beat
+    const shimmer = ctx.createOscillator();
+    shimmer.type = 'sine';
+    shimmer.frequency.setValueAtTime(293.66, now); // D4
+    const shimmerGain = ctx.createGain();
+    shimmerGain.gain.setValueAtTime(0.0001, now);
+    shimmerGain.gain.linearRampToValueAtTime(0.045, now + 0.04);
+    shimmerGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+    shimmer.connect(shimmerGain);
+    shimmerGain.connect(this.masterGain);
+    this.trackSource(shimmer);
+    shimmer.start(now);
+    shimmer.stop(now + 0.48);
+  }
+
+  /**
+   * Act 2 (5s - 12s): Gentle crystalline pentatonic digital connection pings.
+   */
+  public playNeuralConnections(durationSec = 7.0): void {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.masterGain) return;
+
+    const now = ctx.currentTime;
+    // D minor pentatonic / suspended notes: D4, F4, A4, C5, D5, E5, A5
+    const notes = [293.66, 349.23, 440.0, 523.25, 587.33, 659.25, 880.0];
+    const offsets = [0.15, 0.65, 1.15, 1.75, 2.25, 2.85, 3.4, 4.0, 4.55, 5.15, 5.75, 6.25];
+
+    offsets.forEach((offset, idx) => {
+      if (offset >= durationSec) return;
+      const t = now + offset;
+      const freq = notes[idx % notes.length];
+
+      const osc = ctx.createOscillator();
+      osc.type = idx % 3 === 0 ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(freq, t);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(0.075, t + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain!);
+      this.trackSource(osc);
+      osc.start(t);
+      osc.stop(t + 0.58);
+    });
+  }
+
+  /**
+   * Act 3 (12s - 20s): Gradually rising synth harmonic layers and deeper bass swelling into activation.
+   */
+  public playConvergenceBuild(durationSec = 8.0): void {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.masterGain) return;
+
+    const now = ctx.currentTime;
+    const end = now + durationSec;
+
+    // Deepening warm sub-bass swell (55Hz -> 73.42Hz)
+    const bass = ctx.createOscillator();
+    bass.type = 'sine';
+    bass.frequency.setValueAtTime(55.0, now);
+    bass.frequency.exponentialRampToValueAtTime(73.42, end - 0.2);
+
+    const bassGain = ctx.createGain();
+    bassGain.gain.setValueAtTime(0.0001, now);
+    bassGain.gain.linearRampToValueAtTime(0.18, now + 2.2);
+    bassGain.gain.linearRampToValueAtTime(0.32, end - 0.15);
+    bassGain.gain.exponentialRampToValueAtTime(0.0001, end + 0.08);
+
+    bass.connect(bassGain);
+    bassGain.connect(this.masterGain);
+    this.trackSource(bass);
+    bass.start(now);
+    bass.stop(end + 0.1);
+
+    // Rising filtered chord shimmer (D3, A3, D4, E4, A4)
+    const padFilter = ctx.createBiquadFilter();
+    padFilter.type = 'lowpass';
+    padFilter.Q.setValueAtTime(2.0, now);
+    padFilter.frequency.setValueAtTime(320, now);
+    padFilter.frequency.exponentialRampToValueAtTime(2400, end);
+
+    const padGain = ctx.createGain();
+    padGain.gain.setValueAtTime(0.0001, now);
+    padGain.gain.linearRampToValueAtTime(0.12, now + 2.5);
+    padGain.gain.linearRampToValueAtTime(0.24, end - 0.15);
+    padGain.gain.exponentialRampToValueAtTime(0.0001, end + 0.08);
+
+    padFilter.connect(padGain);
+    padGain.connect(this.masterGain);
+
+    const chord = [146.83, 220.0, 293.66, 329.63, 440.0];
+    chord.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      osc.type = idx % 2 === 0 ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      osc.detune.setValueAtTime((idx - 2) * 6, now);
+      osc.connect(padFilter);
+      this.trackSource(osc);
+      osc.start(now);
+      osc.stop(end + 0.1);
+    });
+  }
+
+  /**
+   * Act 4 (20s): Powerful, clean, peak-controlled cinematic activation impact + warm Dadd9 sustain.
+   */
+  public playActivationImpact(): void {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.masterGain) return;
+
+    const now = ctx.currentTime;
+
+    // Clean deep sub drop (98Hz -> 34Hz) with smooth 12ms attack
+    const sub = ctx.createOscillator();
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(98, now);
+    sub.frequency.exponentialRampToValueAtTime(34, now + 1.4);
+
+    const subGain = ctx.createGain();
+    subGain.gain.setValueAtTime(0.0001, now);
+    subGain.gain.linearRampToValueAtTime(0.55, now + 0.012);
+    subGain.gain.exponentialRampToValueAtTime(0.22, now + 1.1);
+    subGain.gain.exponentialRampToValueAtTime(0.0001, now + 3.4);
+
+    sub.connect(subGain);
+    subGain.connect(this.masterGain);
+    this.trackSource(sub);
+    sub.start(now);
+    sub.stop(now + 3.5);
+
+    // Wide warm Dadd9 keynote harmonic chord (D3, A3, D4, E4, F#4, A4)
+    const padFilter = ctx.createBiquadFilter();
+    padFilter.type = 'lowpass';
+    padFilter.frequency.setValueAtTime(2800, now);
+    padFilter.frequency.exponentialRampToValueAtTime(750, now + 5.5);
+
+    const padGain = ctx.createGain();
+    padGain.gain.setValueAtTime(0.0001, now);
+    padGain.gain.linearRampToValueAtTime(0.22, now + 0.12);
+    padGain.gain.exponentialRampToValueAtTime(0.0001, now + 5.8);
+
+    padFilter.connect(padGain);
+    padGain.connect(this.masterGain);
+
+    const freqs = [146.83, 220.0, 293.66, 329.63, 369.99, 440.0];
+    freqs.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      osc.type = idx < 2 ? 'sawtooth' : 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      osc.detune.setValueAtTime((idx - 2.5) * 5, now);
+      osc.connect(padFilter);
+      this.trackSource(osc);
+      osc.start(now);
+      osc.stop(now + 5.9);
+    });
+  }
+
+  /**
+   * Act 5 (27s): Controlled, clean finishing confirmation cue as the live countdown locks in.
+   */
+  public playCountdownReveal(): void {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.masterGain) return;
+
+    const now = ctx.currentTime;
+
+    // Soft low lock pulse
+    const lockOsc = ctx.createOscillator();
+    lockOsc.type = 'sine';
+    lockOsc.frequency.setValueAtTime(110, now);
+    lockOsc.frequency.exponentialRampToValueAtTime(55, now + 0.45);
+
+    const lockGain = ctx.createGain();
+    lockGain.gain.setValueAtTime(0.0001, now);
+    lockGain.gain.linearRampToValueAtTime(0.32, now + 0.015);
+    lockGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
+
+    lockOsc.connect(lockGain);
+    lockGain.connect(this.masterGain);
+    this.trackSource(lockOsc);
+    lockOsc.start(now);
+    lockOsc.stop(now + 0.7);
+
+    // Warm two-note harmonic confirmation chime (D5 -> A5)
+    [587.33, 880.0].forEach((freq, idx) => {
+      const t = now + idx * 0.11;
+      const chime = ctx.createOscillator();
+      chime.type = 'triangle';
+      chime.frequency.setValueAtTime(freq, t);
+
+      const chimeGain = ctx.createGain();
+      chimeGain.gain.setValueAtTime(0.0001, t);
+      chimeGain.gain.linearRampToValueAtTime(0.14, t + 0.02);
+      chimeGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.85);
+
+      chime.connect(chimeGain);
+      chimeGain.connect(this.masterGain!);
+      this.trackSource(chime);
+      chime.start(t);
+      chime.stop(t + 0.9);
+    });
   }
 
   /**
