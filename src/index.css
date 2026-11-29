@@ -1,0 +1,177 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Chakra Petch", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-obsidian: #05070e;
+  --color-neon-cyan: #00f0ff;
+  --color-electric-purple: #7b2cbf;
+  --color-energy-amber: #ff9e00;
+  --color-urgent-crimson: #ff2a55;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100vw;
+    height: 100vh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: #05070e;
+    color: #f8fafc;
+    font-family: var(--font-sans);
+  }
+}
+
+/* Concentric Reactor Core Rotations (GPU-composited) */
+@keyframes core-spin-cw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes core-spin-ccw {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes core-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+@keyframes standby-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.2;
+  }
+}
+
+@keyframes crimson-ambient-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes submission-warning-pulse {
+  0%,
+  100% {
+    opacity: 0.92;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.015);
+  }
+}
+
+@keyframes scanline-drift {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(100vh);
+  }
+}
+
+.animate-core-cw-slow {
+  animation: core-spin-cw 28s linear infinite;
+  will-change: transform;
+}
+
+.animate-core-ccw-med {
+  animation: core-spin-ccw 18s linear infinite;
+  will-change: transform;
+}
+
+.animate-core-cw-fast {
+  animation: core-spin-cw 11s linear infinite;
+  will-change: transform;
+}
+
+.animate-core-breathe {
+  animation: core-breathe 3.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.animate-standby-blink {
+  animation: standby-blink 1.2s step-end infinite;
+}
+
+.animate-crimson-pulse {
+  animation: crimson-ambient-pulse 1.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-submission-pulse {
+  animation: submission-warning-pulse 2.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.tabular-clock {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "zero" 1;
+}
+
+/* RGB Chromatic Split Glitch Layers */
+.glitch-active .glitch-layer-r {
+  transform: translate3d(-10px, 2px, 0);
+  opacity: 0.85;
+}
+
+.glitch-active .glitch-layer-b {
+  transform: translate3d(10px, -2px, 0);
+  opacity: 0.85;
+}
+
+/* Subtle scanline veil for auditorium depth without obscuring type */
+.stage-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.018) 0px,
+    rgba(255, 255, 255, 0.018) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-core-cw-slow,
+  .animate-core-ccw-med,
+  .animate-core-cw-fast,
+  .animate-core-breathe {
+    animation-duration: 60s;
+  }
+
+  .animate-submission-pulse {
+    animation: none;
+  }
+}

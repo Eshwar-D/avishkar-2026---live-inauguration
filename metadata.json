@@ -1,0 +1,6 @@
+{
+  "name": "AVISHKAR 2026 — Live Inauguration",
+  "description": "Fullscreen auditorium inauguration launch sequence and live 24-hour hackathon countdown for AVISHKAR 2026.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
