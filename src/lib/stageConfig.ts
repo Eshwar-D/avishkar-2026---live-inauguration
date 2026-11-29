@@ -122,11 +122,11 @@ export function resolveThemePalette(remainingMs: number, isFinished: boolean): T
 
   return {
     tier: 'CYAN',
-    primary: '#00f0ff',
-    secondary: '#7b2cbf',
-    glowRgba: 'rgba(0, 240, 255, 0.42)',
-    subtleBgRgba: 'rgba(0, 240, 255, 0.09)',
-    borderRgba: 'rgba(0, 240, 255, 0.34)',
+    primary: '#58a6ff',
+    secondary: '#bc8cff',
+    glowRgba: 'rgba(88, 166, 255, 0.42)',
+    subtleBgRgba: 'rgba(88, 166, 255, 0.09)',
+    borderRgba: 'rgba(88, 166, 255, 0.34)',
     phaseStatusLabel: 'SYSTEM LIVE // 24-HOUR MARATHON',
   };
 }
@@ -157,7 +157,7 @@ export function formatCountdownParts(remainingMs: number): {
  * Returns a cleanup function that cancels pending bursts on Shift + R reset.
  */
 export function fireLaunchConfetti(): () => void {
-  const colors = ['#00f0ff', '#7b2cbf', '#ffd700', '#ffffff'];
+  const colors = ['#58a6ff', '#3fb950', '#ffa116', '#ffffff'];
   const timers: number[] = [];
 
   const schedule = (delayMs: number, fn: () => void) => {
@@ -269,7 +269,7 @@ export function fireLaunchConfetti(): () => void {
  * Zero-hour (00:00:00) celebration confetti barrage in gold, crimson, and cyan.
  */
 export function fireFinaleConfetti(): () => void {
-  const colors = ['#ffd700', '#ff2a55', '#00f0ff', '#ffffff'];
+  const colors = ['#ffd700', '#f85149', '#58a6ff', '#ffffff'];
   const timers: number[] = [];
 
   const schedule = (delayMs: number, fn: () => void) => {

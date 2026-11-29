@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
-import { audioEngine } from '../lib/audioEngine';
 import {
-  DURATION_24H_MS,
-  fireLaunchConfetti,
-  formatCountdownParts,
-} from '../lib/stageConfig';
-import { DustLogoCanvas, type DustAnimationState } from './DustLogoCanvas';
-import { NeuralNetworkCanvas, type NeuralAnimationState } from './NeuralNetworkCanvas';
+  ChevronDown,
+  GitBranch,
+  Maximize2,
+  Plus,
+  Terminal,
+  Trash2,
+  X,
+} from 'lucide-react';
+import { audioEngine } from '../lib/audioEngine';
+import { fireLaunchConfetti } from '../lib/stageConfig';
+import { InaugurationFinaleCard } from './InaugurationFinaleCard';
 
 interface LaunchSequenceViewProps {
   warpIntensityRef: React.MutableRefObject<number>;
@@ -15,661 +18,458 @@ interface LaunchSequenceViewProps {
   onComplete: () => void;
 }
 
-const TECH_LABELS: ReadonlyArray<{
-  label: string;
-  positionClass: string;
-  accentClass: string;
-}> = [
-  { label: 'AI', positionClass: 'left-[18%] top-[27%]', accentClass: 'border-[#00f0ff]/45 text-[#00f0ff]' },
-  { label: 'CODE', positionClass: 'right-[18%] top-[27%]', accentClass: 'border-[#a855f7]/45 text-[#d8b4fe]' },
-  { label: 'CLOUD', positionClass: 'left-[14%] bottom-[30%]', accentClass: 'border-[#a855f7]/45 text-[#d8b4fe]' },
-  { label: 'ENGINEERING', positionClass: 'right-[13%] bottom-[30%]', accentClass: 'border-[#00f0ff]/45 text-[#00f0ff]' },
-  { label: 'CREATIVITY', positionClass: 'left-1/2 -translate-x-1/2 top-[19%]', accentClass: 'border-[#00f0ff]/45 text-white' },
+type LogLineKind =
+  | 'path'
+  | 'cmd'
+  | 'ok'
+  | 'info'
+  | 'progress'
+  | 'muted'
+  | 'sha'
+  | 'remote-sep'
+  | 'remote-deploy'
+  | 'ref'
+  | 'success'
+  | 'success-big';
+
+interface GitLogLine {
+  kind: LogLineKind;
+  text: string;
+  delay: number;
+}
+
+const TYPEWRITER_CHAR_MS = 40;
+
+/* ─── Realistic Git Push Sequence ─────────────────────────────────────── */
+const GIT_LOG_LINES: readonly GitLogLine[] = [
+  { kind: 'path', text: 'chief-guest@avishkaar-2026 ~/projects/avishkaar-2026 (main)', delay: 0 },
+  { kind: 'cmd', text: 'git status', delay: 0 },
+  { kind: 'ok', text: 'On branch main', delay: 400 },
+  { kind: 'ok', text: "Your branch is up to date with 'origin/main'.", delay: 200 },
+  { kind: 'muted', text: '', delay: 100 },
+  { kind: 'ok', text: 'nothing to commit, working tree clean', delay: 200 },
+  { kind: 'muted', text: '', delay: 100 },
+  { kind: 'path', text: 'chief-guest@avishkaar-2026 ~/projects/avishkaar-2026 (main)', delay: 120 },
+  { kind: 'cmd', text: 'git log --oneline -3', delay: 600 },
+  { kind: 'sha', text: 'a4f8c2e (HEAD -> main) feat: add problem statements & judging criteria', delay: 400 },
+  { kind: 'sha', text: '7d3b1f9 feat: add participant registration & team formation', delay: 200 },
+  { kind: 'sha', text: 'c2e8a44 init: bootstrap avishkaar-2026 project', delay: 200 },
+  { kind: 'muted', text: '', delay: 100 },
+  { kind: 'path', text: 'chief-guest@avishkaar-2026 ~/projects/avishkaar-2026 (main)', delay: 120 },
+  { kind: 'cmd', text: 'git push origin main --force-with-lease', delay: 600 },
+  { kind: 'info', text: 'Enumerating objects: 42, done.', delay: 600 },
+  { kind: 'info', text: 'Counting objects: 100% (42/42), done.', delay: 300 },
+  { kind: 'info', text: 'Delta compression using up to 16 threads', delay: 250 },
+  { kind: 'info', text: 'Compressing objects: 100% (28/28), done.', delay: 400 },
+  { kind: 'progress', text: 'Writing objects:   0% (0/42)', delay: 300 },
+  { kind: 'progress', text: 'Writing objects:  17% (7/42), 12.4 KiB', delay: 300 },
+  { kind: 'progress', text: 'Writing objects:  33% (14/42), 28.1 KiB | 1.2 MiB/s', delay: 300 },
+  { kind: 'progress', text: 'Writing objects:  50% (21/42), 44.8 KiB | 2.1 MiB/s', delay: 300 },
+  { kind: 'progress', text: 'Writing objects:  67% (28/42), 61.5 KiB | 2.6 MiB/s', delay: 300 },
+  { kind: 'progress', text: 'Writing objects:  83% (35/42), 78.2 KiB | 2.8 MiB/s', delay: 300 },
+  { kind: 'progress', text: 'Writing objects: 100% (42/42), 94.7 KiB | 3.1 MiB/s, done.', delay: 300 },
+  { kind: 'info', text: 'Total 42 (delta 11), reused 0 (delta 0), pack-reused 0', delay: 350 },
+  { kind: 'info', text: 'remote: Resolving deltas: 100% (11/11), done.', delay: 400 },
+  { kind: 'muted', text: '', delay: 200 },
+  { kind: 'remote-sep', text: 'remote: ──────────────────────────────────────────────────────', delay: 100 },
+  { kind: 'remote-deploy', text: 'remote: 🚀  GitHub Actions triggered: deploy-inauguration.yml', delay: 200 },
+  { kind: 'remote-deploy', text: 'remote: ✓   Build matrix: ubuntu-latest / node-20 / passed', delay: 300 },
+  { kind: 'remote-deploy', text: 'remote: ✓   Security scan: 0 vulnerabilities detected', delay: 300 },
+  { kind: 'remote-deploy', text: 'remote: ✓   Deployment target: AVISHKAAR-2026-PROD @ edge', delay: 300 },
+  { kind: 'remote-sep', text: 'remote: ──────────────────────────────────────────────────────', delay: 100 },
+  { kind: 'muted', text: '', delay: 200 },
+  { kind: 'ref', text: 'To https://github.com/jnnce-cse/avishkaar-2026.git', delay: 100 },
+  { kind: 'ref', text: '   7d3b1f9..a4f8c2e  main -> main', delay: 200 },
+  { kind: 'muted', text: '', delay: 150 },
+  { kind: 'success', text: "✓  branch 'main' set up to track 'origin/main'.", delay: 200 },
+  { kind: 'muted', text: '', delay: 200 },
+  { kind: 'success-big', text: '>> PUSH ACCEPTED — AVISHKAAR 2026 IS NOW LIVE <<', delay: 300 },
 ];
 
-/**
- * 28.8-Second 5-Act Synchronized Keynote Experience:
- * PROJECT AVISHAAR: NEURAL NETWORK ACTIVATION
- *
- * Act 1 (0.0s – 5.0s):  The Awakening
- * Act 2 (5.0s – 12.0s): The Connection
- * Act 3 (12.0s – 20.0s): The Convergence
- * Act 4 (20.0s – 27.0s): The Activation (Avishkaar 2026 Reveal)
- * Act 5 (27.0s – 28.8s): Countdown Reveal
- */
+const TOTAL_LOG_DURATION_MS = GIT_LOG_LINES.reduce(
+  (acc, line) => acc + line.delay + (line.kind === 'cmd' ? line.text.length * TYPEWRITER_CHAR_MS : 0),
+  0
+);
+
+// Wait ~3s after the last line before transitioning to the Inauguration Finale reveal
+const REVEAL_DELAY_MS = TOTAL_LOG_DURATION_MS + 3000;
+// Total sequence duration before handing over to the persistent live stage view
+const SEQUENCE_DURATION_MS = REVEAL_DELAY_MS + 3200;
+
+function BlinkingCursor({ inline = false }: { inline?: boolean }) {
+  return (
+    <span
+      className={`inline-block w-[8px] h-[1.15em] bg-[#58a6ff] align-middle ${inline ? 'ml-0.5' : ''}`}
+      style={{ animation: 'blink 1s step-end infinite' }}
+    />
+  );
+}
+
+function renderLogLine(
+  line: GitLogLine,
+  lineIndex: number,
+  typedChars: Record<number, number>,
+  activeTypingLine: number | null
+) {
+  switch (line.kind) {
+    case 'path': {
+      return (
+        <div className="pt-0.5 text-[13px] leading-6 font-medium">
+          <span className="text-[#3fb950]">chief-guest@avishkaar-2026</span>
+          <span className="text-[#e6edf3]">:</span>
+          <span className="text-[#58a6ff]">~/projects/avishkaar-2026</span>{' '}
+          <span className="text-[#bc8cff]">(main)</span>
+        </div>
+      );
+    }
+
+    case 'cmd': {
+      const charCount = typedChars[lineIndex] ?? 0;
+      const isTyping = activeTypingLine === lineIndex;
+      return (
+        <div className="text-[13px] sm:text-sm leading-6">
+          <span className="text-[#3fb950] font-bold select-none">$ </span>
+          <span className="text-[#e6edf3] font-semibold">{line.text.slice(0, charCount)}</span>
+          {isTyping && <BlinkingCursor inline />}
+        </div>
+      );
+    }
+
+    case 'ok':
+      return <div className="text-[13px] sm:text-sm leading-6 text-[#3fb950]">{line.text}</div>;
+
+    case 'info':
+      return <div className="text-[13px] sm:text-sm leading-6 text-[#8b949e]">{line.text}</div>;
+
+    case 'progress': {
+      const match = line.text.match(/^(Writing objects:\s*)(\d+%)(.*)$/);
+      if (!match) {
+        return <div className="text-[13px] sm:text-sm leading-6 text-[#e6edf3] tabular-nums">{line.text}</div>;
+      }
+      return (
+        <div className="text-[13px] sm:text-sm leading-6 text-[#e6edf3] tabular-nums">
+          <span>{match[1]}</span>
+          <span className="font-bold text-[#58a6ff]">{match[2]}</span>
+          <span>{match[3]}</span>
+        </div>
+      );
+    }
+
+    case 'sha': {
+      const match = line.text.match(/^([0-9a-f]+)(\s+.*)$/);
+      if (!match) {
+        return <div className="text-[13px] sm:text-sm leading-6 text-[#e6edf3]">{line.text}</div>;
+      }
+      return (
+        <div className="text-[13px] sm:text-sm leading-6">
+          <span className="font-semibold text-[#ffa116]">{match[1]}</span>
+          <span className="text-[#e6edf3]">{match[2]}</span>
+        </div>
+      );
+    }
+
+    case 'remote-sep': {
+      const sep = line.text.replace(/^remote:\s*/, '');
+      return (
+        <div className="text-[13px] sm:text-sm leading-6">
+          <span className="text-[#8b949e]">remote: </span>
+          <span className="text-[#30363d] select-none">{sep}</span>
+        </div>
+      );
+    }
+
+    case 'remote-deploy': {
+      const rest = line.text.replace(/^remote:/, '');
+      return (
+        <div className="text-[13px] sm:text-sm leading-6">
+          <span className="text-[#8b949e]">remote:</span>
+          <span className="text-[#e3b341]">{rest}</span>
+        </div>
+      );
+    }
+
+    case 'ref': {
+      if (line.text.startsWith('To ')) {
+        return (
+          <div className="text-[13px] sm:text-sm leading-6 text-[#8b949e]">
+            {line.text}
+          </div>
+        );
+      }
+      return (
+        <div className="text-[13px] sm:text-sm leading-6 text-[#3fb950] font-medium whitespace-pre">
+          {line.text}
+        </div>
+      );
+    }
+
+    case 'success':
+      return (
+        <div className="text-[13px] sm:text-sm leading-6 text-[#3fb950] font-semibold">
+          {line.text}
+        </div>
+      );
+
+    case 'success-big':
+      return (
+        <div
+          className="my-2 py-2.5 px-4 rounded-lg text-center font-bold text-sm sm:text-base md:text-lg tracking-wider text-[#3fb950] border"
+          style={{
+            borderColor: 'rgba(63, 185, 80, 0.35)',
+            background: 'rgba(63, 185, 80, 0.08)',
+            textShadow: '0 0 22px rgba(63, 185, 80, 0.85), 0 0 44px rgba(63, 185, 80, 0.4)',
+            boxShadow: '0 0 28px rgba(63, 185, 80, 0.14)',
+          }}
+        >
+          {line.text}
+        </div>
+      );
+
+    case 'muted':
+    default:
+      return <div className="h-3 leading-3 select-none">&nbsp;</div>;
+  }
+}
+
 export function LaunchSequenceView({
   warpIntensityRef,
-  endTime,
   onComplete,
 }: LaunchSequenceViewProps) {
-  const [revealClockText, setRevealClockText] = useState<string>('24:00:00');
-
-  const act1TextRef = useRef<HTMLDivElement | null>(null);
-  const act2TextRef = useRef<HTMLDivElement | null>(null);
-  const act3TextRef = useRef<HTMLDivElement | null>(null);
-  const techLabelRefs = useRef<Array<HTMLDivElement | null>>([]);
-
-  const bloomVeilRef = useRef<HTMLDivElement | null>(null);
-  const revealGroupRef = useRef<HTMLDivElement | null>(null);
-  const revealLogoRef = useRef<HTMLDivElement | null>(null);
-  const revealCrestRef = useRef<SVGSVGElement | null>(null);
-  const revealTitleRef = useRef<HTMLHeadingElement | null>(null);
-  const revealHaloRef = useRef<HTMLDivElement | null>(null);
-  const revealLockRingRef = useRef<HTMLDivElement | null>(null);
-  const act4Line1Ref = useRef<HTMLParagraphElement | null>(null);
-  const act4Line2Ref = useRef<HTMLParagraphElement | null>(null);
-
-  const timerSlamRef = useRef<HTMLDivElement | null>(null);
-  const timerImpactRingRef = useRef<HTMLDivElement | null>(null);
-
-  const neuralStateRef = useRef<NeuralAnimationState>({
-    veilOpacity: 0.96,
-    coreAlpha: 0,
-    corePulse: 0,
-    networkGrowth: 0,
-    pulseActivity: 0,
-    complexity: 0,
-    convergence: 0,
-    activationWave: 0,
-    canvasOpacity: 1,
-  });
-
-  const dustStateRef = useRef<DustAnimationState>({
-    progress: 0,
-    opacity: 0,
-    flash: 0,
-  });
+  const [visibleLines, setVisibleLines] = useState<number[]>([]);
+  const [typedChars, setTypedChars] = useState<Record<number, number>>({});
+  const [activeTypingLine, setActiveTypingLine] = useState<number | null>(null);
+  const [showReveal, setShowReveal] = useState(false);
 
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
 
-  const endTimeRef = useRef(endTime);
-  endTimeRef.current = endTime;
+  const bodyRef = useRef<HTMLDivElement | null>(null);
+  const cancelConfettiRef = useRef<(() => void) | null>(null);
 
+  /* ── Auto-scroll terminal body to bottom as lines or typed characters appear ── */
   useEffect(() => {
-    let cancelConfetti: (() => void) | null = null;
-
-    const warpProxy = { value: 0 };
-    const dustProxy = { progress: 0, opacity: 0, flash: 0 };
-    const neuralProxy: NeuralAnimationState = {
-      veilOpacity: 0.96,
-      coreAlpha: 0,
-      corePulse: 0,
-      networkGrowth: 0,
-      pulseActivity: 0,
-      complexity: 0,
-      convergence: 0,
-      activationWave: 0,
-      canvasOpacity: 1,
-    };
-
-    const syncWarp = () => {
-      warpIntensityRef.current = warpProxy.value;
-    };
-
-    const syncDust = () => {
-      dustStateRef.current.progress = dustProxy.progress;
-      dustStateRef.current.opacity = dustProxy.opacity;
-      dustStateRef.current.flash = dustProxy.flash;
-    };
-
-    const syncNeural = () => {
-      Object.assign(neuralStateRef.current, neuralProxy);
-    };
-    syncNeural();
-
-    const updateLiveRevealClock = () => {
-      const target = endTimeRef.current ?? Date.now() + DURATION_24H_MS;
-      const parts = formatCountdownParts(Math.max(0, target - Date.now()));
-      setRevealClockText(`${parts.hours}:${parts.minutes}:${parts.seconds}`);
-    };
-
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-
-    const tl = gsap.timeline({
-      defaults: { ease: 'power2.out' },
-      onComplete: () => {
-        warpIntensityRef.current = 0;
-        dustStateRef.current = { progress: 0, opacity: 0, flash: 0 };
-        onCompleteRef.current();
-      },
-    });
-
-    if (prefersReducedMotion) {
-      // Calm, accessible fade-through preserving all 5 story beats without motion intensity
-      tl.call(() => {
-        audioEngine.playNeuralAmbience(7.5);
-        audioEngine.playHeartbeatPulse();
-      }, undefined, 0);
-      tl.set(neuralProxy, { veilOpacity: 0.85, coreAlpha: 1, networkGrowth: 0.4, onUpdate: syncNeural }, 0);
-      tl.fromTo(act1TextRef.current, { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0.2);
-      tl.to(act1TextRef.current, { opacity: 0, duration: 0.4 }, 1.6);
-
-      tl.call(() => audioEngine.playNeuralConnections(1.8), undefined, 1.8);
-      tl.fromTo(act2TextRef.current, { opacity: 0 }, { opacity: 1, duration: 0.5 }, 1.9);
-      tl.to(act2TextRef.current, { opacity: 0, duration: 0.4 }, 3.2);
-
-      tl.fromTo(act3TextRef.current, { opacity: 0 }, { opacity: 1, duration: 0.5 }, 3.4);
-      tl.to(act3TextRef.current, { opacity: 0, duration: 0.4 }, 4.6);
-
-      tl.call(() => {
-        audioEngine.playActivationImpact();
-        updateLiveRevealClock();
-      }, undefined, 4.8);
-      tl.set(revealGroupRef.current, { opacity: 1 }, 4.8);
-      tl.to(revealLogoRef.current, { opacity: 1, duration: 0.6 }, 4.8);
-      tl.to(act4Line1Ref.current, { opacity: 1, duration: 0.5 }, 5.0);
-      tl.to(act4Line2Ref.current, { opacity: 1, duration: 0.5 }, 5.4);
-
-      tl.call(() => audioEngine.playCountdownReveal(), undefined, 6.4);
-      tl.to([revealLogoRef.current, act4Line1Ref.current, act4Line2Ref.current], { opacity: 0, duration: 0.4 }, 6.3);
-      tl.to(neuralProxy, { canvasOpacity: 0, veilOpacity: 0, duration: 0.4, onUpdate: syncNeural }, 6.3);
-      tl.fromTo(timerSlamRef.current, { opacity: 0 }, { opacity: 1, duration: 0.6 }, 6.5);
-      tl.to({}, { duration: 0.4 }, 7.1);
-
-      return () => {
-        tl.kill();
-        audioEngine.stopAll();
-        warpIntensityRef.current = 0;
-        dustStateRef.current = { progress: 0, opacity: 0, flash: 0 };
-      };
+    if (bodyRef.current) {
+      bodyRef.current.scrollTop = bodyRef.current.scrollHeight;
     }
+  }, [visibleLines, typedChars]);
 
-    // =========================================================================
-    // ACT 1 (0.0s – 5.0s): THE AWAKENING
-    // =========================================================================
-    tl.addLabel('awakening', 0);
+  /* ── Main sequence orchestrator ── */
+  useEffect(() => {
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    let elapsed = 0;
 
-    tl.call(() => {
-      audioEngine.playNeuralAmbience(28.5);
-    }, undefined, 0);
+    // Drive warp intensity gently during sequence
+    const warpStep = () => {
+      warpIntensityRef.current = Math.min(warpIntensityRef.current + 0.004, 0.18);
+    };
+    const warpInterval = setInterval(warpStep, 80);
 
-    tl.to(
-      neuralProxy,
-      { coreAlpha: 1, duration: 1.4, ease: 'power2.out', onUpdate: syncNeural },
-      0.15
-    );
+    // Track a stable slot for progress lines so they update in-place
+    let progressSlotLineIndex: number | null = null;
 
-    // Three calm heartbeat-like electronic pulses
-    [0.6, 2.0, 3.4].forEach((beatAt) => {
-      tl.call(() => audioEngine.playHeartbeatPulse(), undefined, beatAt);
-      tl.fromTo(
-        neuralProxy,
-        { corePulse: 0 },
-        { corePulse: 1, duration: 0.22, ease: 'power2.out', onUpdate: syncNeural },
-        beatAt
-      );
-      tl.to(
-        neuralProxy,
-        { corePulse: 0, duration: 0.85, ease: 'power2.out', onUpdate: syncNeural },
-        beatAt + 0.24
-      );
+    GIT_LOG_LINES.forEach((line, lineIndex) => {
+      elapsed += line.delay;
+      const lineStartElapsed = elapsed;
+      const isProgress = line.kind === 'progress';
+
+      if (isProgress && progressSlotLineIndex === null) {
+        progressSlotLineIndex = lineIndex;
+      }
+      const slotAtScheduleTime = progressSlotLineIndex;
+
+      if (line.kind === 'cmd') {
+        // Show the $ prompt and begin typing character-by-character
+        timers.push(
+          setTimeout(() => {
+            setVisibleLines((prev) => [...prev, lineIndex]);
+            setTypedChars((prev) => ({ ...prev, [lineIndex]: 0 }));
+            setActiveTypingLine(lineIndex);
+            audioEngine.playTick(false);
+          }, lineStartElapsed)
+        );
+
+        for (let charIdx = 1; charIdx <= line.text.length; charIdx++) {
+          const isLastChar = charIdx === line.text.length;
+          timers.push(
+            setTimeout(() => {
+              setTypedChars((prev) => ({ ...prev, [lineIndex]: charIdx }));
+              if (isLastChar) {
+                setActiveTypingLine((curr) => (curr === lineIndex ? null : curr));
+              }
+            }, lineStartElapsed + charIdx * TYPEWRITER_CHAR_MS)
+          );
+        }
+
+        elapsed += line.text.length * TYPEWRITER_CHAR_MS;
+      } else {
+        timers.push(
+          setTimeout(() => {
+            if (isProgress) {
+              setVisibleLines((prev) => {
+                const slotIdx = slotAtScheduleTime !== null ? prev.indexOf(slotAtScheduleTime) : -1;
+                if (slotIdx !== -1) {
+                  const copy = [...prev];
+                  copy[slotIdx] = lineIndex;
+                  return copy;
+                }
+                return [...prev, lineIndex];
+              });
+            } else {
+              setVisibleLines((prev) => [...prev, lineIndex]);
+            }
+            audioEngine.playTick(false);
+          }, lineStartElapsed)
+        );
+      }
     });
 
-    tl.fromTo(
-      act1TextRef.current,
-      { opacity: 0, y: 12 },
-      { opacity: 1, y: 0, duration: 1.2, ease: 'power2.out' },
-      1.2
-    );
-    tl.to(
-      act1TextRef.current,
-      { opacity: 0, y: -8, duration: 0.6, ease: 'power2.in' },
-      4.4
-    );
-
-    // =========================================================================
-    // ACT 2 (5.0s – 12.0s): THE CONNECTION
-    // =========================================================================
-    tl.addLabel('connection', 5.0);
-
-    tl.call(() => {
-      audioEngine.playNeuralConnections(7.0);
-    }, undefined, 5.0);
-
-    tl.to(
-      neuralProxy,
-      {
-        veilOpacity: 0.35,
-        networkGrowth: 0.58,
-        pulseActivity: 0.68,
-        duration: 6.5,
-        ease: 'power2.inOut',
-        onUpdate: syncNeural,
-      },
-      5.0
+    // Transition to Inauguration Finale reveal
+    timers.push(
+      setTimeout(() => {
+        setShowReveal(true);
+        audioEngine.playActivationImpact();
+        cancelConfettiRef.current = fireLaunchConfetti();
+        warpIntensityRef.current = 0;
+        clearInterval(warpInterval);
+      }, REVEAL_DELAY_MS)
     );
 
-    // Brief technology labels staggered cleanly around the network
-    TECH_LABELS.forEach((_, idx) => {
-      const el = techLabelRefs.current[idx];
-      if (!el) return;
-      tl.fromTo(
-        el,
-        { opacity: 0, scale: 0.9, y: 8 },
-        { opacity: 1, scale: 1, y: 0, duration: 0.7, ease: 'power2.out' },
-        5.5 + idx * 0.72
-      );
-    });
-
-    tl.fromTo(
-      act2TextRef.current,
-      { opacity: 0, y: 12 },
-      { opacity: 1, y: 0, duration: 1.0, ease: 'power2.out' },
-      6.0
+    // Hand off seamlessly to the persistent live stage view
+    timers.push(
+      setTimeout(() => {
+        warpIntensityRef.current = 0;
+        onCompleteRef.current();
+      }, SEQUENCE_DURATION_MS)
     );
-    tl.to(
-      act2TextRef.current,
-      { opacity: 0, y: -8, duration: 0.6, ease: 'power2.in' },
-      11.3
-    );
-
-    // =========================================================================
-    // ACT 3 (12.0s – 20.0s): THE CONVERGENCE
-    // =========================================================================
-    tl.addLabel('convergence', 12.0);
-
-    tl.call(() => {
-      audioEngine.playConvergenceBuild(8.0);
-    }, undefined, 12.0);
-
-    tl.to(
-      neuralProxy,
-      {
-        networkGrowth: 1,
-        complexity: 1,
-        pulseActivity: 1,
-        veilOpacity: 0.16,
-        duration: 3.6,
-        ease: 'power2.out',
-        onUpdate: syncNeural,
-      },
-      12.0
-    );
-
-    tl.to(
-      warpProxy,
-      { value: 0.32, duration: 5.5, ease: 'power2.in', onUpdate: syncWarp },
-      13.5
-    );
-
-    tl.fromTo(
-      act3TextRef.current,
-      { opacity: 0, y: 12 },
-      { opacity: 1, y: 0, duration: 1.0, ease: 'power2.out' },
-      12.6
-    );
-
-    // Pull streams inward toward center core
-    tl.to(
-      neuralProxy,
-      {
-        convergence: 1,
-        duration: 5.4,
-        ease: 'power2.in',
-        onUpdate: syncNeural,
-      },
-      14.5
-    );
-
-    // Dissolve tech labels smoothly as energy streams converge
-    techLabelRefs.current.forEach((el, idx) => {
-      if (!el) return;
-      tl.to(
-        el,
-        { opacity: 0, scale: 0.94, duration: 0.8, ease: 'power2.in' },
-        15.8 + idx * 0.18
-      );
-    });
-
-    tl.to(
-      act3TextRef.current,
-      { opacity: 0, y: -10, duration: 0.65, ease: 'power2.in' },
-      19.25
-    );
-
-    // =========================================================================
-    // ACT 4 (20.0s – 27.0s): THE ACTIVATION
-    // =========================================================================
-    tl.addLabel('activation', 20.0);
-
-    tl.call(() => {
-      audioEngine.playActivationImpact();
-    }, undefined, 20.0);
-
-    // Elegant expanding concentric energy wave
-    tl.fromTo(
-      neuralProxy,
-      { activationWave: 0 },
-      { activationWave: 1, duration: 2.0, ease: 'power3.out', onUpdate: syncNeural },
-      20.0
-    );
-
-    // Controlled luminous bloom veil (never harsh flash)
-    tl.fromTo(
-      bloomVeilRef.current,
-      { opacity: 0 },
-      { opacity: 0.52, duration: 0.25, ease: 'power2.out' },
-      19.95
-    );
-    tl.to(
-      bloomVeilRef.current,
-      { opacity: 0, duration: 1.2, ease: 'power2.out' },
-      20.2
-    );
-
-    // Coalesce cosmic dust cleanly into AVISHKAAR 2026 identity
-    tl.to(
-      dustProxy,
-      { opacity: 1, duration: 0.35, ease: 'power2.out', onUpdate: syncDust },
-      19.3
-    );
-    tl.to(
-      dustProxy,
-      { progress: 1, duration: 1.4, ease: 'power2.inOut', onUpdate: syncDust },
-      19.1
-    );
-    tl.to(
-      dustProxy,
-      { flash: 1, duration: 0.18, ease: 'power2.out', onUpdate: syncDust },
-      20.32
-    );
-
-    tl.set(revealGroupRef.current, { opacity: 1 }, 20.15);
-    tl.to(
-      revealLogoRef.current,
-      { opacity: 1, duration: 0.55, ease: 'power2.out' },
-      20.25
-    );
-    tl.to(
-      dustProxy,
-      { opacity: 0, flash: 0, duration: 0.55, ease: 'power2.out', onUpdate: syncDust },
-      20.55
-    );
-
-    tl.call(() => {
-      cancelConfetti = fireLaunchConfetti();
-    }, undefined, 20.35);
-
-    tl.fromTo(
-      revealLockRingRef.current,
-      { scale: 0.35, opacity: 0.85 },
-      { scale: 3.1, opacity: 0, duration: 1.25, ease: 'power3.out' },
-      20.2
-    );
-    tl.fromTo(
-      revealHaloRef.current,
-      { scale: 0.55, opacity: 0 },
-      { scale: 1.18, opacity: 0.88, duration: 1.2, ease: 'power2.out' },
-      20.2
-    );
-
-    tl.to(
-      neuralProxy,
-      { canvasOpacity: 0.32, veilOpacity: 0, duration: 1.4, ease: 'power2.out', onUpdate: syncNeural },
-      20.4
-    );
-
-    // Reveal Act 4 keynote copy
-    tl.fromTo(
-      act4Line1Ref.current,
-      { y: 18, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.85, ease: 'power3.out' },
-      21.2
-    );
-    tl.fromTo(
-      act4Line2Ref.current,
-      { y: 14, opacity: 0, letterSpacing: '0.38em' },
-      { y: 0, opacity: 1, letterSpacing: '0.28em', duration: 0.85, ease: 'power3.out' },
-      22.8
-    );
-
-    // Subtle heroic hold until Act 5 transition
-    tl.to(
-      revealHaloRef.current,
-      { scale: 1.26, opacity: 0.65, duration: 2.8, ease: 'sine.inOut' },
-      23.6
-    );
-
-    // =========================================================================
-    // ACT 5 (27.0s – 28.8s): COUNTDOWN REVEAL
-    // =========================================================================
-    tl.addLabel('countdownReveal', 27.0);
-
-    tl.call(() => {
-      updateLiveRevealClock();
-    }, undefined, 26.85);
-
-    tl.to(
-      [act4Line1Ref.current, act4Line2Ref.current, revealHaloRef.current],
-      { opacity: 0, y: -12, duration: 0.45, ease: 'power2.in' },
-      26.85
-    );
-    tl.to(
-      neuralProxy,
-      { canvasOpacity: 0, duration: 0.6, ease: 'power2.out', onUpdate: syncNeural },
-      26.85
-    );
-    tl.to(
-      warpProxy,
-      { value: 0, duration: 0.7, ease: 'power2.out', onUpdate: syncWarp },
-      26.85
-    );
-
-    tl.to(
-      revealLogoRef.current,
-      { y: '-39vh', scale: 0.4, duration: 0.95, ease: 'power3.inOut' },
-      26.95
-    );
-
-    tl.call(() => {
-      audioEngine.playCountdownReveal();
-    }, undefined, 27.3);
-
-    tl.fromTo(
-      timerSlamRef.current,
-      { scale: 1.24, opacity: 0 },
-      { scale: 1, opacity: 1, duration: 0.65, ease: 'expo.out' },
-      27.3
-    );
-    tl.fromTo(
-      timerImpactRingRef.current,
-      { scale: 0.5, opacity: 0.75 },
-      { scale: 2.5, opacity: 0, duration: 0.9, ease: 'power3.out' },
-      27.32
-    );
-
-    // Smoothly fade out docked reveal logo right as CountdownView takes over at 28.8s
-    tl.to({}, { duration: 0.85 }, 27.95);
 
     return () => {
-      tl.kill();
-      audioEngine.stopAll();
-      if (cancelConfetti) {
-        cancelConfetti();
-      }
+      timers.forEach(clearTimeout);
+      clearInterval(warpInterval);
       warpIntensityRef.current = 0;
-      dustStateRef.current = { progress: 0, opacity: 0, flash: 0 };
+      if (cancelConfettiRef.current) {
+        cancelConfettiRef.current();
+        cancelConfettiRef.current = null;
+      }
     };
   }, [warpIntensityRef]);
 
   return (
-    <div className="relative z-20 h-screen w-screen overflow-hidden">
-      {/* Neural Network Storytelling Canvas */}
-      <NeuralNetworkCanvas neuralStateRef={neuralStateRef} />
-
-      {/* Cosmic Swirl Dust Reformation Canvas (Act 4) */}
-      <DustLogoCanvas
-        dustStateRef={dustStateRef}
-        crestRef={revealCrestRef}
-        titleRef={revealTitleRef}
-      />
-
-      {/* Act 1 Story Copy */}
-      <div
-        ref={act1TextRef}
-        className="pointer-events-none fixed inset-x-0 bottom-[18%] z-20 flex justify-center px-6 text-center opacity-0"
-      >
-        <p
-          className="font-display text-lg sm:text-2xl md:text-3xl font-semibold tracking-[0.26em] text-slate-100 uppercase drop-shadow-[0_0_24px_rgba(0,240,255,0.45)]"
-          style={{ fontFamily: 'var(--font-display)' }}
-        >
-          EVERY INNOVATION BEGINS WITH AN IDEA.
-        </p>
-      </div>
-
-      {/* Act 2 Brief Technology Labels */}
-      {TECH_LABELS.map((item, idx) => (
+    <div className="relative z-20 h-screen w-screen flex items-center justify-center overflow-hidden px-4 bg-[#0d1117]/85">
+      {/* ── VS Code / GitHub Dark Terminal Window ── */}
+      {!showReveal && (
         <div
-          key={item.label}
-          ref={(el) => {
-            techLabelRefs.current[idx] = el;
-          }}
-          className={`pointer-events-none fixed z-20 rounded-full border bg-[#070b16]/80 px-3.5 py-1 font-mono text-[11px] sm:text-xs font-semibold tracking-[0.28em] backdrop-blur-sm shadow-[0_0_20px_rgba(0,240,255,0.18)] opacity-0 ${item.positionClass} ${item.accentClass}`}
-        >
-          {item.label}
-        </div>
-      ))}
-
-      {/* Act 2 Story Copy */}
-      <div
-        ref={act2TextRef}
-        className="pointer-events-none fixed inset-x-0 bottom-[16%] z-20 flex justify-center px-6 text-center opacity-0"
-      >
-        <p
-          className="font-display text-lg sm:text-2xl md:text-3xl font-semibold tracking-[0.24em] text-white uppercase drop-shadow-[0_0_24px_rgba(0,240,255,0.5)]"
-          style={{ fontFamily: 'var(--font-display)' }}
-        >
-          IDEAS CONNECT.{' '}
-          <span className="text-[#00f0ff]">POSSIBILITIES EXPAND.</span>
-        </p>
-      </div>
-
-      {/* Act 3 Story Copy */}
-      <div
-        ref={act3TextRef}
-        className="pointer-events-none fixed inset-x-0 bottom-[16%] z-20 flex justify-center px-6 text-center opacity-0"
-      >
-        <p
-          className="font-display text-lg sm:text-2xl md:text-3xl font-semibold tracking-[0.24em] text-white uppercase drop-shadow-[0_0_28px_rgba(168,85,247,0.55)]"
-          style={{ fontFamily: 'var(--font-display)' }}
-        >
-          THOUSANDS OF POSSIBILITIES.{' '}
-          <span className="text-[#00f0ff]">ONE SHARED VISION.</span>
-        </p>
-      </div>
-
-      {/* Act 4 & Act 5: AVISHKAAR 2026 Identity Reveal & Keynote Copy */}
-      <div
-        ref={revealGroupRef}
-        className="pointer-events-none fixed inset-0 z-20 flex flex-col items-center justify-center px-6 text-center opacity-0"
-      >
-        <div
-          ref={revealHaloRef}
-          className="absolute h-[min(65vw,520px)] w-[min(65vw,520px)] rounded-full bg-[radial-gradient(circle,rgba(0,240,255,0.34)_0%,rgba(123,44,191,0.22)_46%,rgba(5,7,14,0)_74%)] blur-2xl will-change-transform"
-        />
-
-        <div
-          ref={revealLockRingRef}
-          className="pointer-events-none absolute h-60 w-60 rounded-full border-2 border-[#00f0ff] opacity-0 shadow-[0_0_45px_rgba(0,240,255,0.7)] will-change-transform"
-        />
-
-        <div
-          ref={revealLogoRef}
-          className="relative flex flex-col items-center opacity-0 will-change-transform"
-        >
-          <svg
-            ref={revealCrestRef}
-            viewBox="0 0 120 100"
-            className="mb-4 h-16 w-20 sm:h-24 sm:w-28 drop-shadow-[0_0_24px_rgba(0,240,255,0.8)]"
-            fill="none"
-            aria-hidden="true"
-          >
-            <defs>
-              <linearGradient id="avishkarCrestGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#00f0ff" />
-                <stop offset="55%" stopColor="#ffffff" />
-                <stop offset="100%" stopColor="#7b2cbf" />
-              </linearGradient>
-            </defs>
-            <polygon
-              points="60,6 112,92 84,92 60,48 36,92 8,92"
-              stroke="url(#avishkarCrestGrad)"
-              strokeWidth="4.5"
-              fill="rgba(0, 240, 255, 0.12)"
-            />
-            <polygon
-              points="60,26 84,68 36,68"
-              stroke="#00f0ff"
-              strokeWidth="2"
-              strokeOpacity="0.8"
-              fill="rgba(123, 44, 191, 0.28)"
-            />
-            <circle cx="60" cy="79" r="5.5" fill="#00f0ff" />
-          </svg>
-
-          <h1
-            ref={revealTitleRef}
-            className="font-display font-bold tracking-[0.18em] leading-none text-white drop-shadow-[0_0_42px_rgba(0,240,255,0.68)] whitespace-nowrap"
-            style={{
-              fontFamily: 'var(--font-display)',
-              fontSize: 'clamp(2.35rem, 6.8vw, 6.8rem)',
-            }}
-          >
-            AVISHKAAR{' '}
-            <span className="bg-gradient-to-r from-[#00f0ff] via-white to-[#a855f7] bg-clip-text text-transparent">
-              2026
-            </span>
-          </h1>
-        </div>
-
-        <div className="relative mt-7 flex flex-col items-center gap-2.5">
-          <p
-            ref={act4Line1Ref}
-            className="font-mono text-xs sm:text-base md:text-lg font-semibold tracking-[0.26em] text-slate-100 uppercase opacity-0 drop-shadow-[0_0_16px_rgba(0,240,255,0.45)]"
-          >
-            INNOVATION IS NO LONGER AN IDEA.
-          </p>
-          <p
-            ref={act4Line2Ref}
-            className="font-display text-lg sm:text-2xl md:text-3xl font-bold tracking-[0.28em] text-[#00f0ff] uppercase opacity-0 drop-shadow-[0_0_24px_rgba(0,240,255,0.75)]"
-            style={{ fontFamily: 'var(--font-display)' }}
-          >
-            IT STARTS NOW.
-          </p>
-        </div>
-      </div>
-
-      {/* Act 5: Smooth Live Countdown Reveal */}
-      <div
-        ref={timerSlamRef}
-        className="pointer-events-none fixed inset-0 z-20 flex flex-col items-center justify-center opacity-0 will-change-transform"
-      >
-        <div
-          ref={timerImpactRingRef}
-          className="absolute h-64 w-64 rounded-full border-2 border-[#00f0ff] opacity-0 shadow-[0_0_40px_rgba(0,240,255,0.65)] will-change-transform"
-        />
-        <div
-          className="font-mono tabular-clock font-extrabold leading-none tracking-[-0.03em] text-white"
+          className="relative w-full max-w-4xl rounded-xl overflow-hidden flex flex-col bg-[#161b22] border border-[#30363d]"
           style={{
-            fontSize: 'clamp(4.4rem, 15.5vw, 14.5rem)',
-            textShadow: '0 0 42px rgba(0, 240, 255, 0.55), 0 0 90px rgba(0, 240, 255, 0.25)',
+            maxHeight: '80vh',
+            boxShadow:
+              '0 24px 70px rgba(0, 0, 0, 0.78), 0 0 54px rgba(88, 166, 255, 0.16), 0 0 18px rgba(88, 166, 255, 0.1)',
           }}
         >
-          {revealClockText}
-        </div>
-        <p className="mt-4 font-mono text-xs sm:text-sm tracking-[0.34em] text-[#00f0ff]/90 uppercase">
-          SYSTEM LIVE // 24-HOUR MARATHON
-        </p>
-      </div>
+          {/* 1. VS Code-style title bar */}
+          <div className="flex items-center justify-between px-4 py-2.5 bg-[#0d1117] border-b border-[#30363d] shrink-0 select-none">
+            {/* Activity bar window dots */}
+            <div className="flex items-center gap-2">
+              <span className="h-3 w-3 rounded-full bg-[#f85149]" />
+              <span className="h-3 w-3 rounded-full bg-[#e3b341]" />
+              <span className="h-3 w-3 rounded-full bg-[#3fb950]" />
+            </div>
 
-      {/* Controlled Soft Luminous Bloom Veil */}
-      <div
-        ref={bloomVeilRef}
-        className="pointer-events-none fixed inset-0 z-20 bg-[radial-gradient(circle,rgba(224,252,255,0.92)_0%,rgba(0,240,255,0.45)_55%,rgba(5,7,14,0)_100%)] opacity-0 will-change-opacity"
-      />
+            {/* Center title */}
+            <div className="font-mono text-xs tracking-wide text-[#8b949e] truncate px-2">
+              <span className="text-[#e6edf3]">bash</span>
+              <span className="mx-2 text-[#30363d]">·</span>
+              <span className="text-[#58a6ff] font-semibold">INAUGURATING</span>
+              <span className="mx-2 text-[#30363d]">·</span>
+              <span>jnnce-cse/avishkaar-2026</span>
+            </div>
+
+            {/* Right git branch indicator */}
+            <div className="flex items-center gap-1.5 font-mono text-xs text-[#e6edf3] bg-[#161b22] border border-[#30363d] rounded-md px-2 py-0.5">
+              <GitBranch className="w-3.5 h-3.5 text-[#bc8cff]" />
+              <span>main</span>
+            </div>
+          </div>
+
+          {/* 2. Tabbed terminal header (VS Code terminal panel style) */}
+          <div className="flex items-center justify-between bg-[#0d1117] border-b border-[#30363d] px-2 shrink-0 select-none">
+            <div className="flex items-center">
+              {/* Active TERMINAL tab */}
+              <div className="flex items-center gap-2 px-3 py-1.5 bg-[#161b22] border-r border-[#30363d] border-t-2 border-t-[#58a6ff] text-[#e6edf3] font-mono text-[11px] tracking-wider uppercase">
+                <Terminal className="w-3.5 h-3.5 text-[#58a6ff]" />
+                <span className="font-semibold">TERMINAL</span>
+                <X className="w-3 h-3 text-[#8b949e] ml-1" />
+              </div>
+
+              {/* Subtle inactive VS Code panel tabs */}
+              <div className="hidden sm:flex items-center gap-4 px-4 font-mono text-[11px] tracking-wider text-[#8b949e]">
+                <span>OUTPUT</span>
+                <span>PROBLEMS</span>
+              </div>
+            </div>
+
+            {/* Panel action icons */}
+            <div className="flex items-center gap-2.5 pr-2 text-[#8b949e]">
+              <Plus className="w-3.5 h-3.5" />
+              <Trash2 className="w-3.5 h-3.5" />
+              <Maximize2 className="w-3 h-3" />
+              <ChevronDown className="w-3.5 h-3.5" />
+            </div>
+          </div>
+
+          {/* Terminal body */}
+          <div
+            ref={bodyRef}
+            className="flex-1 overflow-y-auto font-mono px-5 sm:px-6 pt-4 pb-6 bg-[#161b22]"
+            style={{ scrollbarWidth: 'none' }}
+          >
+            {visibleLines.map((lineIndex, renderIdx) => {
+              const line = GIT_LOG_LINES[lineIndex];
+              return (
+                <div
+                  key={`${renderIdx}-${lineIndex}`}
+                  className={line.kind === 'cmd' || line.kind === 'progress' ? '' : 'animate-fadeInLine'}
+                  style={
+                    line.kind === 'cmd' || line.kind === 'progress'
+                      ? undefined
+                      : { animationDuration: '0.16s', animationFillMode: 'both' }
+                  }
+                >
+                  {renderLogLine(line, lineIndex, typedChars, activeTypingLine)}
+                </div>
+              );
+            })}
+
+            {/* Resting blinking cursor when not actively typing inside a cmd line */}
+            {activeTypingLine === null && (
+              <div className="mt-1">
+                <BlinkingCursor />
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ── Inauguration Finale Reveal Card ── */}
+      {showReveal && <InaugurationFinaleCard animateEntrance={true} />}
+
+      {/* Inline keyframe styles */}
+      <style>{`
+        @keyframes blink {
+          0%, 100% { opacity: 1; }
+          50%       { opacity: 0; }
+        }
+        @keyframes fadeInLine {
+          from { opacity: 0; transform: translateY(4px); }
+          to   { opacity: 1; transform: translateY(0);   }
+        }
+        @keyframes revealZoom {
+          from { opacity: 0; transform: scale(0.95); }
+          to   { opacity: 1; transform: scale(1);    }
+        }
+        .animate-fadeInLine {
+          animation-name: fadeInLine;
+        }
+      `}</style>
     </div>
   );
 }

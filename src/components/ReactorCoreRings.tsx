@@ -20,7 +20,7 @@ export const ReactorCoreRings = forwardRef<HTMLDivElement, ReactorCoreRingsProps
       >
         {/* Soft radial reactor aura */}
         <div
-          className={`absolute inset-4 rounded-full bg-[radial-gradient(circle,rgba(0,240,255,0.22)_0%,rgba(123,44,191,0.16)_46%,rgba(5,7,14,0)_74%)] blur-xl ${
+          className={`absolute inset-4 rounded-full bg-[radial-gradient(circle,rgba(88,166,255,0.22)_0%,rgba(188,140,255,0.16)_46%,rgba(13,17,23,0)_74%)] blur-xl ${
             idleAnimations ? 'animate-core-breathe' : ''
           }`}
         />
@@ -34,9 +34,9 @@ export const ReactorCoreRings = forwardRef<HTMLDivElement, ReactorCoreRingsProps
         >
           <defs>
             <linearGradient id="coreOuterGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#00f0ff" stopOpacity="0.9" />
-              <stop offset="50%" stopColor="#7b2cbf" stopOpacity="0.45" />
-              <stop offset="100%" stopColor="#00f0ff" stopOpacity="0.9" />
+              <stop offset="0%" stopColor="#58a6ff" stopOpacity="0.9" />
+              <stop offset="50%" stopColor="#bc8cff" stopOpacity="0.45" />
+              <stop offset="100%" stopColor="#58a6ff" stopOpacity="0.9" />
             </linearGradient>
           </defs>
           <circle
@@ -53,12 +53,12 @@ export const ReactorCoreRings = forwardRef<HTMLDivElement, ReactorCoreRingsProps
             cy="210"
             r="190"
             fill="none"
-            stroke="rgba(0, 240, 255, 0.22)"
+            stroke="rgba(88, 166, 255, 0.22)"
             strokeWidth="1"
             strokeDasharray="2 10"
           />
           {/* Four cardinal precision notches */}
-          <path d="M210 4 L210 18 M210 402 L210 416 M4 210 L18 210 M402 210 L416 210" stroke="#00f0ff" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M210 4 L210 18 M210 402 L210 416 M4 210 L18 210 M402 210 L416 210" stroke="#58a6ff" strokeWidth="2.5" strokeLinecap="round" />
         </svg>
 
         {/* Ring 2: Counter-Rotating Reactor Containment Segments */}
@@ -73,7 +73,7 @@ export const ReactorCoreRings = forwardRef<HTMLDivElement, ReactorCoreRingsProps
             cy="210"
             r="164"
             fill="none"
-            stroke="#7b2cbf"
+            stroke="#bc8cff"
             strokeWidth="4"
             strokeOpacity="0.65"
             strokeDasharray="78 52 30 52"
@@ -84,7 +84,7 @@ export const ReactorCoreRings = forwardRef<HTMLDivElement, ReactorCoreRingsProps
             cy="210"
             r="152"
             fill="none"
-            stroke="#00f0ff"
+            stroke="#58a6ff"
             strokeWidth="1.5"
             strokeOpacity="0.55"
             strokeDasharray="110 24"
@@ -103,7 +103,7 @@ export const ReactorCoreRings = forwardRef<HTMLDivElement, ReactorCoreRingsProps
                 y1={y1}
                 x2={x2}
                 y2={y2}
-                stroke={i % 3 === 0 ? '#00f0ff' : 'rgba(248,250,252,0.35)'}
+                stroke={i % 3 === 0 ? '#58a6ff' : 'rgba(248,250,252,0.35)'}
                 strokeWidth={i % 3 === 0 ? 2 : 1}
               />
             );
@@ -122,7 +122,7 @@ export const ReactorCoreRings = forwardRef<HTMLDivElement, ReactorCoreRingsProps
             cy="210"
             r="128"
             fill="none"
-            stroke="#00f0ff"
+            stroke="#58a6ff"
             strokeWidth="2.5"
             strokeOpacity="0.88"
             strokeDasharray="46 18 8 18"
@@ -133,7 +133,7 @@ export const ReactorCoreRings = forwardRef<HTMLDivElement, ReactorCoreRingsProps
             cy="210"
             r="116"
             fill="none"
-            stroke="rgba(123, 44, 191, 0.72)"
+            stroke="rgba(188, 140, 255, 0.72)"
             strokeWidth="1.5"
             strokeDasharray="16 14"
           />

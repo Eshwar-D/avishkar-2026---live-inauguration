@@ -46,16 +46,16 @@ function hexToRgb(hex: string): [number, number, number] {
 
 const TIER_COLORS: Record<ThemeTier, { primary: [number, number, number]; secondary: [number, number, number] }> = {
   CYAN: {
-    primary: hexToRgb('#00f0ff'),
-    secondary: hexToRgb('#7b2cbf'),
+    primary: hexToRgb('#58a6ff'),
+    secondary: hexToRgb('#bc8cff'),
   },
   AMBER: {
-    primary: hexToRgb('#ff9e00'),
-    secondary: hexToRgb('#ff5e00'),
+    primary: hexToRgb('#e3b341'),
+    secondary: hexToRgb('#ffa116'),
   },
   CRIMSON: {
-    primary: hexToRgb('#ff2a55'),
-    secondary: hexToRgb('#7b2cbf'),
+    primary: hexToRgb('#f85149'),
+    secondary: hexToRgb('#bc8cff'),
   },
 };
 
@@ -147,7 +147,7 @@ export function AmbientCanvas({ stageState, themeTier, warpIntensityRef }: Ambie
       const warp = Math.max(0, Math.min(1, warpIntensityRef.current));
 
       // Clear obsidian base
-      ctx.fillStyle = '#05070e';
+      ctx.fillStyle = '#0d1117';
       ctx.fillRect(0, 0, width, height);
 
       // Subtle atmospheric radial nebula wash
@@ -158,7 +158,7 @@ export function AmbientCanvas({ stageState, themeTier, warpIntensityRef }: Ambie
       const coreGlow = ctx.createRadialGradient(cx, cy, 10, cx, cy, maxDim * 0.58);
       coreGlow.addColorStop(0, `rgba(${pr}, ${pg}, ${pb}, ${0.09 + warp * 0.14})`);
       coreGlow.addColorStop(0.42, `rgba(${sr}, ${sg}, ${sb}, ${0.06 + warp * 0.08})`);
-      coreGlow.addColorStop(1, 'rgba(5, 7, 14, 0)');
+      coreGlow.addColorStop(1, 'rgba(13, 17, 23, 0)');
       ctx.fillStyle = coreGlow;
       ctx.fillRect(0, 0, width, height);
 
@@ -201,8 +201,8 @@ export function AmbientCanvas({ stageState, themeTier, warpIntensityRef }: Ambie
 
       // Soft horizon fade mask
       const horizonMask = ctx.createLinearGradient(0, horizonY, 0, horizonY + 80);
-      horizonMask.addColorStop(0, 'rgba(5, 7, 14, 1)');
-      horizonMask.addColorStop(1, 'rgba(5, 7, 14, 0)');
+      horizonMask.addColorStop(0, 'rgba(13, 17, 23, 1)');
+      horizonMask.addColorStop(1, 'rgba(13, 17, 23, 0)');
       ctx.globalAlpha = 1;
       ctx.fillStyle = horizonMask;
       ctx.fillRect(0, horizonY, width, 85);
@@ -261,13 +261,13 @@ export function AmbientCanvas({ stageState, themeTier, warpIntensityRef }: Ambie
 
           const grad = ctx.createLinearGradient(x1, y1, x2, y2);
           if (st.isCyan) {
-            grad.addColorStop(0, `rgba(0, 240, 255, 0)`);
-            grad.addColorStop(0.65, `rgba(0, 240, 255, ${0.65 * warp})`);
+            grad.addColorStop(0, `rgba(88, 166, 255, 0)`);
+            grad.addColorStop(0.65, `rgba(88, 166, 255, ${0.65 * warp})`);
             grad.addColorStop(1, `rgba(255, 255, 255, ${0.95 * warp})`);
           } else {
-            grad.addColorStop(0, `rgba(123, 44, 191, 0)`);
-            grad.addColorStop(0.7, `rgba(168, 85, 247, ${0.62 * warp})`);
-            grad.addColorStop(1, `rgba(0, 240, 255, ${0.85 * warp})`);
+            grad.addColorStop(0, `rgba(188, 140, 255, 0)`);
+            grad.addColorStop(0.7, `rgba(188, 140, 255, ${0.62 * warp})`);
+            grad.addColorStop(1, `rgba(88, 166, 255, ${0.85 * warp})`);
           }
 
           ctx.strokeStyle = grad;

@@ -5,11 +5,13 @@
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-obsidian: #05070e;
-  --color-neon-cyan: #00f0ff;
-  --color-electric-purple: #7b2cbf;
-  --color-energy-amber: #ff9e00;
-  --color-urgent-crimson: #ff2a55;
+  --color-obsidian: #0d1117;
+  --color-neon-cyan: #58a6ff;
+  --color-electric-purple: #bc8cff;
+  --color-energy-amber: #e3b341;
+  --color-urgent-crimson: #f85149;
+  --color-gh-green: #3fb950;
+  --color-lc-orange: #ffa116;
 }
 
 @layer base {
@@ -21,8 +23,8 @@
     margin: 0;
     padding: 0;
     overflow: hidden;
-    background-color: #05070e;
-    color: #f8fafc;
+    background-color: #0d1117;
+    color: #e6edf3;
     font-family: var(--font-sans);
   }
 }
@@ -174,4 +176,12 @@
   .animate-submission-pulse {
     animation: none;
   }
+}
+
+@keyframes typewriter-cursor-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.animate-cursor-blink {
+  animation: typewriter-cursor-blink 0.7s step-end infinite;
 }

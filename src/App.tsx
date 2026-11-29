@@ -288,107 +288,6 @@ export default function App() {
     [stageState, showOperatorNotice]
   );
 
-  // High-precision wall-clock countdown loop + visibility recovery + single-fire completion
-  useEffect(() => {
-    if (stageState !== 'COUNTDOWN' || endTime === null) return;
-
-    let rafId = 0;
-    let intervalId: number | null = null;
-    let lastRenderedSecond = -1;
-
-    const syncCountdown = (): number => {
-      const now = Date.now();
-      const delta = Math.max(0, endTime - now);
-      const displaySeconds = Math.ceil(delta / 1000);
-
-      if (displaySeconds !== lastRenderedSecond) {
-        lastRenderedSecond = displaySeconds;
-        setRemainingMs(delta);
-
-        // Silent until final 60 seconds, then subtle synthesized clock ticks
-        if (displaySeconds >= 1 && displaySeconds <= 60) {
-          if (lastTickSecondRef.current !== displaySeconds) {
-            lastTickSecondRef.current = displaySeconds;
-            audioEngine.playTick(displaySeconds <= 10);
-          }
-        }
-      }
-
-      // Zero-Hour Finale: Finish horn + celebratory confetti barrage (single-fire)
-      if (delta <= 0 && !finaleTriggeredRef.current) {
-        finaleTriggeredRef.current = true;
-        if (!isTestSessionRef.current && startedAtRef.current !== null) {
-          writePersistedEventState({
-            version: 1,
-            phase: 'COUNTDOWN',
-            startedAt: startedAtRef.current,
-            endTime,
-            finalePlayed: true,
-          });
-        }
-        audioEngine.playFinishHorn();
-        clearFinaleConfetti();
-        cancelFinaleConfettiRef.current = fireFinaleConfetti();
-      }
-
-      return delta;
-    };
-
-    const scheduleFrame = () => {
-      rafId = window.requestAnimationFrame(() => {
-        rafId = 0;
-        const delta = syncCountdown();
-        if (delta > 0) {
-          scheduleFrame();
-        }
-      });
-    };
-
-    const initialDelta = syncCountdown();
-
-    if (initialDelta > 0) {
-      scheduleFrame();
-      intervalId = window.setInterval(() => {
-        const delta = syncCountdown();
-        if (delta <= 0 && intervalId !== null) {
-          window.clearInterval(intervalId);
-          intervalId = null;
-        }
-      }, 500);
-    }
-
-    const handleResume = () => {
-      if (document.visibilityState === 'hidden') return;
-      if (rafId !== 0) {
-        window.cancelAnimationFrame(rafId);
-        rafId = 0;
-      }
-      const delta = syncCountdown();
-      if (delta > 0) {
-        scheduleFrame();
-      } else if (intervalId !== null) {
-        window.clearInterval(intervalId);
-        intervalId = null;
-      }
-    };
-
-    document.addEventListener('visibilitychange', handleResume);
-    window.addEventListener('focus', handleResume);
-    window.addEventListener('pageshow', handleResume);
-
-    return () => {
-      if (rafId !== 0) {
-        window.cancelAnimationFrame(rafId);
-      }
-      if (intervalId !== null) {
-        window.clearInterval(intervalId);
-      }
-      document.removeEventListener('visibilitychange', handleResume);
-      window.removeEventListener('focus', handleResume);
-      window.removeEventListener('pageshow', handleResume);
-    };
-  }, [stageState, endTime, clearFinaleConfetti]);
-
   // Global Stage Operator Keyboard Controller
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -486,10 +385,10 @@ export default function App() {
     };
   }, [clearFinaleConfetti, disarmReset]);
 
-  const theme = resolveThemePalette(remainingMs, stageState === 'COUNTDOWN' && remainingMs <= 0);
+  const theme = resolveThemePalette(DURATION_24H_MS, false);
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden bg-[#05070e] text-[#f8fafc]">
+    <div className="relative h-screen w-screen overflow-hidden bg-[#0d1117] text-[#e6edf3]">
       {/* Layer 0: 60fps Starfield, Cyber-Grid, Ambient Particles & Launch Warp Streaks */}
       <AmbientCanvas
         stageState={stageState}

@@ -64,11 +64,11 @@ export function TimeExtendModal({ onApply, onCancel }: TimeExtendModalProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="extend-time-title"
-        className="w-full max-w-md rounded-2xl border border-[#00f0ff]/45 bg-[#070b16]/95 p-6 text-white shadow-[0_0_48px_rgba(0,240,255,0.22)]"
+        className="w-full max-w-md rounded-2xl border border-[#58a6ff]/45 bg-[#161b22]/95 p-6 text-white shadow-[0_0_48px_rgba(88,166,255,0.22)]"
       >
         <div className="flex items-center justify-between border-b border-white/10 pb-3">
           <div>
-            <p className="font-mono text-[10px] tracking-[0.26em] text-[#00f0ff]/90 uppercase">
+            <p className="font-mono text-[10px] tracking-[0.26em] text-[#58a6ff]/90 uppercase">
               OPERATOR CONTROL
             </p>
             <h2
@@ -101,7 +101,7 @@ export function TimeExtendModal({ onApply, onCancel }: TimeExtendModalProps) {
                   setHours(e.target.value);
                   setError(null);
                 }}
-                className="w-full rounded-lg border border-white/20 bg-[#05070e] px-3 py-2 text-center font-mono text-xl font-bold text-white focus:border-[#00f0ff] focus:outline-none"
+                className="w-full rounded-lg border border-white/20 bg-[#0d1117] px-3 py-2 text-center font-mono text-xl font-bold text-white focus:border-[#58a6ff] focus:outline-none"
               />
             </label>
 
@@ -119,7 +119,7 @@ export function TimeExtendModal({ onApply, onCancel }: TimeExtendModalProps) {
                   setMinutes(e.target.value);
                   setError(null);
                 }}
-                className="w-full rounded-lg border border-white/20 bg-[#05070e] px-3 py-2 text-center font-mono text-xl font-bold text-white focus:border-[#00f0ff] focus:outline-none"
+                className="w-full rounded-lg border border-white/20 bg-[#0d1117] px-3 py-2 text-center font-mono text-xl font-bold text-white focus:border-[#58a6ff] focus:outline-none"
               />
             </label>
 
@@ -137,7 +137,7 @@ export function TimeExtendModal({ onApply, onCancel }: TimeExtendModalProps) {
                   setSeconds(e.target.value);
                   setError(null);
                 }}
-                className="w-full rounded-lg border border-white/20 bg-[#05070e] px-3 py-2 text-center font-mono text-xl font-bold text-white focus:border-[#00f0ff] focus:outline-none"
+                className="w-full rounded-lg border border-white/20 bg-[#0d1117] px-3 py-2 text-center font-mono text-xl font-bold text-white focus:border-[#58a6ff] focus:outline-none"
               />
             </label>
           </div>
@@ -165,7 +165,7 @@ export function TimeExtendModal({ onApply, onCancel }: TimeExtendModalProps) {
               </button>
               <button
                 type="submit"
-                className="rounded-lg border border-[#00f0ff]/70 bg-[#00f0ff]/18 px-4 py-1.5 font-mono text-xs font-semibold tracking-[0.16em] text-[#00f0ff] uppercase hover:bg-[#00f0ff]/28 cursor-pointer"
+                className="rounded-lg border border-[#58a6ff]/70 bg-[#58a6ff]/18 px-4 py-1.5 font-mono text-xs font-semibold tracking-[0.16em] text-[#58a6ff] uppercase hover:bg-[#58a6ff]/28 cursor-pointer"
               >
                 Apply
               </button>
