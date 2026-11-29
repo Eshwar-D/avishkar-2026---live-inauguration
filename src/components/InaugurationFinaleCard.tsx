@@ -5,20 +5,43 @@ interface InaugurationFinaleCardProps {
   animateEntrance?: boolean;
 }
 
-const CONTRIB_ROWS = 3;
-const CONTRIB_COLS = 28;
+const PIXEL_FONT: Record<string, readonly [string, string, string, string, string]> = {
+  A: ['.#.', '#.#', '###', '#.#', '#.#'],
+  V: ['#.#', '#.#', '#.#', '#.#', '.#.'],
+  I: ['###', '.#.', '.#.', '.#.', '###'],
+  S: ['###', '#..', '###', '..#', '###'],
+  H: ['#.#', '#.#', '###', '#.#', '#.#'],
+  K: ['#.#', '#.#', '##.', '#.#', '#.#'],
+  R: ['##.', '#.#', '##.', '#.#', '#.#'],
+  '2': ['###', '..#', '###', '#..', '###'],
+  '0': ['###', '#.#', '#.#', '#.#', '###'],
+  '6': ['###', '#..', '###', '#.#', '###'],
+  ' ': ['..', '..', '..', '..', '..'],
+};
 
-// Deterministic intensity pattern for the GitHub-style contribution wave
-function getCellColor(row: number, col: number): string {
-  const hash = (row * 31 + col * 17) % 19;
-  if (hash === 0) return '#ffa116'; // LeetCode orange spark
-  if (hash === 7) return '#58a6ff'; // VS Code blue spark
-  if (hash === 13) return '#bc8cff'; // GitHub purple spark
-  if (hash % 4 === 0) return '#39d353';
-  if (hash % 3 === 0) return '#26a641';
-  if (hash % 2 === 0) return '#006d32';
-  return '#0e4429';
+function buildTextMatrix(text: string): boolean[][] {
+  const rows: boolean[][] = Array.from({ length: 5 }, () => [false]);
+  const chars = text.split('');
+  chars.forEach((ch, idx) => {
+    const glyph = PIXEL_FONT[ch] ?? PIXEL_FONT[' '];
+    for (let r = 0; r < 5; r++) {
+      for (const pixel of glyph[r]) {
+        rows[r].push(pixel === '#');
+      }
+      if (idx < chars.length - 1) {
+        rows[r].push(false);
+      }
+    }
+  });
+  for (let r = 0; r < 5; r++) {
+    rows[r].push(false);
+  }
+  return rows;
 }
+
+const COMMIT_TEXT_MATRIX = buildTextMatrix('AVISHKAAR 2026');
+const CONTRIB_ROWS = COMMIT_TEXT_MATRIX.length;
+const CONTRIB_COLS = COMMIT_TEXT_MATRIX[0].length;
 
 export function InaugurationFinaleCard({ animateEntrance = true }: InaugurationFinaleCardProps) {
   return (
@@ -188,32 +211,40 @@ export function InaugurationFinaleCard({ animateEntrance = true }: InaugurationF
           </p>
         </div>
 
-        {/* Animated GitHub Contribution / Build Pulse Matrix */}
+        {/* Animated GitHub Contribution / Build Pulse Matrix spelling AVISHKAAR 2026 */}
         <div
           aria-hidden="true"
-          className="w-full max-w-xl rounded-xl border border-[#30363d] bg-[#0d1117]/90 px-4 py-2.5 flex flex-col gap-1.5"
+          className="w-full max-w-2xl rounded-xl border border-[#30363d] bg-[#0d1117]/90 px-3.5 py-2.5 flex flex-col gap-1.5"
         >
           <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.18em] text-[#8b949e] uppercase">
             <span>Commit Pulse · main</span>
-            <span className="text-[#3fb950]">2026 Contributions Active</span>
+            <span className="text-[#39d353]">2026 Contributions Active</span>
           </div>
           <div
-            className="grid gap-1 sm:gap-1.5"
+            className="grid gap-[2px] sm:gap-[3px]"
             style={{ gridTemplateColumns: `repeat(${CONTRIB_COLS}, minmax(0, 1fr))` }}
           >
             {Array.from({ length: CONTRIB_ROWS * CONTRIB_COLS }).map((_, idx) => {
               const row = Math.floor(idx / CONTRIB_COLS);
               const col = idx % CONTRIB_COLS;
-              const color = getCellColor(row, col);
-              const waveDelay = (col * 0.07 + row * 0.12).toFixed(2);
+              const isLit = COMMIT_TEXT_MATRIX[row][col];
+              const waveDelay = (col * 0.045 + row * 0.08).toFixed(2);
               return (
                 <span
                   key={idx}
-                  className="aspect-square rounded-[2px] sm:rounded-[3px]"
-                  style={{
-                    backgroundColor: color,
-                    animation: `contribWave 3.2s ease-in-out ${waveDelay}s infinite`,
-                  }}
+                  className="aspect-square rounded-[2px]"
+                  style={
+                    isLit
+                      ? {
+                          backgroundColor: '#39d353',
+                          boxShadow: '0 0 6px rgba(57, 211, 83, 0.55)',
+                          animation: `contribLitPulse 2.8s ease-in-out ${waveDelay}s infinite`,
+                        }
+                      : {
+                          backgroundColor: '#161b22',
+                          border: '1px solid rgba(48, 54, 61, 0.45)',
+                        }
+                  }
                 />
               );
             })}
@@ -278,9 +309,9 @@ export function InaugurationFinaleCard({ animateEntrance = true }: InaugurationF
           from { stroke-dashoffset: 80; }
           to   { stroke-dashoffset: 0; }
         }
-        @keyframes contribWave {
-          0%, 100% { opacity: 0.25; transform: scale(0.92); }
-          50%      { opacity: 1;    transform: scale(1); }
+        @keyframes contribLitPulse {
+          0%, 100% { opacity: 0.72; transform: scale(0.95); }
+          50%      { opacity: 1;    transform: scale(1.04); }
         }
       `}</style>
     </div>

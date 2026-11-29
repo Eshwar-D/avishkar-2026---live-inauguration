@@ -38,52 +38,52 @@ interface GitLogLine {
   delay: number;
 }
 
-const TYPEWRITER_CHAR_MS = 40;
+const TYPEWRITER_CHAR_MS = 26;
 
 /* ─── Realistic Git Push Sequence ─────────────────────────────────────── */
 const GIT_LOG_LINES: readonly GitLogLine[] = [
   { kind: 'path', text: 'chief-guest@avishkaar-2026 ~/projects/avishkaar-2026 (main)', delay: 0 },
   { kind: 'cmd', text: 'git status', delay: 0 },
-  { kind: 'ok', text: 'On branch main', delay: 400 },
-  { kind: 'ok', text: "Your branch is up to date with 'origin/main'.", delay: 200 },
+  { kind: 'ok', text: 'On branch main', delay: 250 },
+  { kind: 'ok', text: "Your branch is up to date with 'origin/main'.", delay: 130 },
+  { kind: 'muted', text: '', delay: 60 },
+  { kind: 'ok', text: 'nothing to commit, working tree clean', delay: 130 },
+  { kind: 'muted', text: '', delay: 60 },
+  { kind: 'path', text: 'chief-guest@avishkaar-2026 ~/projects/avishkaar-2026 (main)', delay: 80 },
+  { kind: 'cmd', text: 'git log --oneline -3', delay: 350 },
+  { kind: 'sha', text: 'a4f8c2e (HEAD -> main) feat: add problem statements & judging criteria', delay: 250 },
+  { kind: 'sha', text: '7d3b1f9 feat: add participant registration & team formation', delay: 130 },
+  { kind: 'sha', text: 'c2e8a44 init: bootstrap avishkaar-2026 project', delay: 130 },
+  { kind: 'muted', text: '', delay: 60 },
+  { kind: 'path', text: 'chief-guest@avishkaar-2026 ~/projects/avishkaar-2026 (main)', delay: 80 },
+  { kind: 'cmd', text: 'git push origin main --force-with-lease', delay: 350 },
+  { kind: 'info', text: 'Enumerating objects: 42, done.', delay: 380 },
+  { kind: 'info', text: 'Counting objects: 100% (42/42), done.', delay: 180 },
+  { kind: 'info', text: 'Delta compression using up to 16 threads', delay: 160 },
+  { kind: 'info', text: 'Compressing objects: 100% (28/28), done.', delay: 240 },
+  { kind: 'progress', text: 'Writing objects:   0% (0/42)', delay: 180 },
+  { kind: 'progress', text: 'Writing objects:  17% (7/42), 12.4 KiB', delay: 180 },
+  { kind: 'progress', text: 'Writing objects:  33% (14/42), 28.1 KiB | 1.2 MiB/s', delay: 180 },
+  { kind: 'progress', text: 'Writing objects:  50% (21/42), 44.8 KiB | 2.1 MiB/s', delay: 180 },
+  { kind: 'progress', text: 'Writing objects:  67% (28/42), 61.5 KiB | 2.6 MiB/s', delay: 180 },
+  { kind: 'progress', text: 'Writing objects:  83% (35/42), 78.2 KiB | 2.8 MiB/s', delay: 180 },
+  { kind: 'progress', text: 'Writing objects: 100% (42/42), 94.7 KiB | 3.1 MiB/s, done.', delay: 180 },
+  { kind: 'info', text: 'Total 42 (delta 11), reused 0 (delta 0), pack-reused 0', delay: 220 },
+  { kind: 'info', text: 'remote: Resolving deltas: 100% (11/11), done.', delay: 240 },
+  { kind: 'muted', text: '', delay: 120 },
+  { kind: 'remote-sep', text: 'remote: ──────────────────────────────────────────────────────', delay: 70 },
+  { kind: 'remote-deploy', text: 'remote: 🚀  GitHub Actions triggered: deploy-inauguration.yml', delay: 140 },
+  { kind: 'remote-deploy', text: 'remote: ✓   Build matrix: ubuntu-latest / node-20 / passed', delay: 180 },
+  { kind: 'remote-deploy', text: 'remote: ✓   Security scan: 0 vulnerabilities detected', delay: 180 },
+  { kind: 'remote-deploy', text: 'remote: ✓   Deployment target: AVISHKAAR-2026-PROD @ edge', delay: 180 },
+  { kind: 'remote-sep', text: 'remote: ──────────────────────────────────────────────────────', delay: 70 },
+  { kind: 'muted', text: '', delay: 120 },
+  { kind: 'ref', text: 'To https://github.com/jnnce-cse/avishkaar-2026.git', delay: 70 },
+  { kind: 'ref', text: '   7d3b1f9..a4f8c2e  main -> main', delay: 140 },
   { kind: 'muted', text: '', delay: 100 },
-  { kind: 'ok', text: 'nothing to commit, working tree clean', delay: 200 },
-  { kind: 'muted', text: '', delay: 100 },
-  { kind: 'path', text: 'chief-guest@avishkaar-2026 ~/projects/avishkaar-2026 (main)', delay: 120 },
-  { kind: 'cmd', text: 'git log --oneline -3', delay: 600 },
-  { kind: 'sha', text: 'a4f8c2e (HEAD -> main) feat: add problem statements & judging criteria', delay: 400 },
-  { kind: 'sha', text: '7d3b1f9 feat: add participant registration & team formation', delay: 200 },
-  { kind: 'sha', text: 'c2e8a44 init: bootstrap avishkaar-2026 project', delay: 200 },
-  { kind: 'muted', text: '', delay: 100 },
-  { kind: 'path', text: 'chief-guest@avishkaar-2026 ~/projects/avishkaar-2026 (main)', delay: 120 },
-  { kind: 'cmd', text: 'git push origin main --force-with-lease', delay: 600 },
-  { kind: 'info', text: 'Enumerating objects: 42, done.', delay: 600 },
-  { kind: 'info', text: 'Counting objects: 100% (42/42), done.', delay: 300 },
-  { kind: 'info', text: 'Delta compression using up to 16 threads', delay: 250 },
-  { kind: 'info', text: 'Compressing objects: 100% (28/28), done.', delay: 400 },
-  { kind: 'progress', text: 'Writing objects:   0% (0/42)', delay: 300 },
-  { kind: 'progress', text: 'Writing objects:  17% (7/42), 12.4 KiB', delay: 300 },
-  { kind: 'progress', text: 'Writing objects:  33% (14/42), 28.1 KiB | 1.2 MiB/s', delay: 300 },
-  { kind: 'progress', text: 'Writing objects:  50% (21/42), 44.8 KiB | 2.1 MiB/s', delay: 300 },
-  { kind: 'progress', text: 'Writing objects:  67% (28/42), 61.5 KiB | 2.6 MiB/s', delay: 300 },
-  { kind: 'progress', text: 'Writing objects:  83% (35/42), 78.2 KiB | 2.8 MiB/s', delay: 300 },
-  { kind: 'progress', text: 'Writing objects: 100% (42/42), 94.7 KiB | 3.1 MiB/s, done.', delay: 300 },
-  { kind: 'info', text: 'Total 42 (delta 11), reused 0 (delta 0), pack-reused 0', delay: 350 },
-  { kind: 'info', text: 'remote: Resolving deltas: 100% (11/11), done.', delay: 400 },
-  { kind: 'muted', text: '', delay: 200 },
-  { kind: 'remote-sep', text: 'remote: ──────────────────────────────────────────────────────', delay: 100 },
-  { kind: 'remote-deploy', text: 'remote: 🚀  GitHub Actions triggered: deploy-inauguration.yml', delay: 200 },
-  { kind: 'remote-deploy', text: 'remote: ✓   Build matrix: ubuntu-latest / node-20 / passed', delay: 300 },
-  { kind: 'remote-deploy', text: 'remote: ✓   Security scan: 0 vulnerabilities detected', delay: 300 },
-  { kind: 'remote-deploy', text: 'remote: ✓   Deployment target: AVISHKAAR-2026-PROD @ edge', delay: 300 },
-  { kind: 'remote-sep', text: 'remote: ──────────────────────────────────────────────────────', delay: 100 },
-  { kind: 'muted', text: '', delay: 200 },
-  { kind: 'ref', text: 'To https://github.com/jnnce-cse/avishkaar-2026.git', delay: 100 },
-  { kind: 'ref', text: '   7d3b1f9..a4f8c2e  main -> main', delay: 200 },
-  { kind: 'muted', text: '', delay: 150 },
-  { kind: 'success', text: "✓  branch 'main' set up to track 'origin/main'.", delay: 200 },
-  { kind: 'muted', text: '', delay: 200 },
-  { kind: 'success-big', text: '>> PUSH ACCEPTED — AVISHKAAR 2026 IS NOW LIVE <<', delay: 300 },
+  { kind: 'success', text: "✓  branch 'main' set up to track 'origin/main'.", delay: 140 },
+  { kind: 'muted', text: '', delay: 120 },
+  { kind: 'success-big', text: '>> PUSH ACCEPTED — AVISHKAAR 2026 IS NOW LIVE <<', delay: 200 },
 ];
 
 const TOTAL_LOG_DURATION_MS = GIT_LOG_LINES.reduce(
@@ -91,10 +91,10 @@ const TOTAL_LOG_DURATION_MS = GIT_LOG_LINES.reduce(
   0
 );
 
-// Wait ~3s after the last line before transitioning to the Inauguration Finale reveal
-const REVEAL_DELAY_MS = TOTAL_LOG_DURATION_MS + 3000;
+// Wait ~1.6s after the last line before transitioning to the Inauguration Finale reveal
+const REVEAL_DELAY_MS = TOTAL_LOG_DURATION_MS + 1600;
 // Total sequence duration before handing over to the persistent live stage view
-const SEQUENCE_DURATION_MS = REVEAL_DELAY_MS + 3200;
+const SEQUENCE_DURATION_MS = REVEAL_DELAY_MS + 3000;
 
 function BlinkingCursor({ inline = false }: { inline?: boolean }) {
   return (
